@@ -1,4 +1,5 @@
 # Stage 7 (fading, N5TW sweep plus MPM; decided 21 Nov 2026): Data2G 0.5.1, output_volume -5.0 on both (26 Nov: at -1.0 and -3.0 the IONOS Lvl reached 1,200-1,300 mV p-p on MPG at S:N 0; at -5.0 under 1,000, operator),
+# Run order (27 Nov 2026, operator): the two S:N 0 runs (0005, 0008) moved to the top of runsheet.csv and this campaign run before fade-data2g-mpm-50k, so the operator can check the IONOS Lvl at the riskiest setting first. Run ids and seeds unchanged.
 # one-way station 2 (VE3XZQ) -> station 1 (VA3ZTF) through the relay, as the Data2G WGN sweeps. IONOS channel MPM, 2 paths,
 # 3 kHz. THE CHANNEL IS SET WITH THE IONOS KNOB (over USB firmware 2.03 sets only the display and S:N); the
 # run sheet's MPM command keeps the display in step and sets the S:N. Tone check before the group.
