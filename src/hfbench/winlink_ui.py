@@ -287,7 +287,10 @@ class WinlinkUI:
         edits = [c for c in w.MenuBarControl(AutomationId="mnuChannel").GetChildren()
                  if c.ControlTypeName == "EditControl"]
         edits.sort(key=lambda c: c.BoundingRectangle.left)
-        target = edits[0].GetValuePattern().Value if edits else ""
+        values = [c.GetValuePattern().Value for c in edits]
+        # the call box is the leftmost edit that isn't a label: Vara FM P2P (27 Nov 2026) starts its
+        # channel bar with a read-only 'Connection:' box and a Direct/Digipeater choice
+        target = next((v for v in values if not v.rstrip().endswith(":")), "")
         mi = lambda n: w.MenuItemControl(Name=n, searchDepth=3)
         return SessionStatus(state.startswith("Connected"), state, counters,
                              mi("Start").IsEnabled, mi("Abort").IsEnabled, target)

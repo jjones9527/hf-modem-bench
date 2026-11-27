@@ -118,7 +118,8 @@ class Session:
 # --- Winlink session log -----------------------------------------------------
 
 _RX = {
-    "connected": re.compile(r"^Connected to (?:Peer: )?(?P<peer>\S+)(?: @ [\d/: ]+?)?(?:\s+(?P<sb>[A-Z]+) Dial: (?P<dial>[\d.]+))?\s*$"),
+    # HF: "... @ <ts>  USB Dial: 7098.500"; VARA FM (27 Nov 2026): "... @ <ts>  Freq: 145000"
+    "connected": re.compile(r"^Connected to (?:Peer: )?(?P<peer>\S+)(?: @ [\d/: ]+?)?(?:\s+(?:(?P<sb>[A-Z]+) Dial: (?P<dial>[\d.]+)|Freq: (?P<freq>[\d.]+)))?\s*$"),
     "end": re.compile(r"^--- End of session with (?P<peer>\S+) at (?P<ts>[\d/ :]+) ---"),
     "msgs_sent": re.compile(r"^Messages sent: (?P<n>\d+)\.\s+Total bytes sent: (?P<b>[\d,]+),\s+Time: (?P<t>[\d:]+),\s+bytes/minute: (?P<bpm>[\d,]+)"),
     "msgs_recv": re.compile(r"^Messages Received: (?P<n>\d+)\.\s+Total bytes received: (?P<b>[\d,]+),\s+Total session time: (?P<t>[\d:]+),\s+bytes/minute: (?P<bpm>[\d,]+)"),

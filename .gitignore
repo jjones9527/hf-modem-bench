@@ -23,3 +23,6 @@ payloads/*
 redact.local
 export-exclude.local
 logs/private/
+
+# extra modem profiles for unreleased modems tested privately (bench.LOCAL_PROFILES)
+modem-profiles.local.json

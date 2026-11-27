@@ -162,3 +162,17 @@ def test_vara_style_p2p_session_mercury():
     tx = {t.mid: t for t in s2.transfers if t.direction == "tx"}
     assert tx["1LXNP3DKWQQB"].completed and tx["1LXNP3DKWQQB"].start_utc is not None
     assert s1.avg_bytes_per_min == 12032
+
+
+def test_vara_fm_connected_line():
+    """VARA FM ends the connect line with 'Freq: <kHz>', not '<SB> Dial: <kHz>' (27 Nov 2026)."""
+    lines = [
+        "2026/11/27 22:09:42 1.8.6.0 Vara FM P2P *** Calling N0BBB",
+        "2026/11/27 22:09:44 1.8.6.0 Vara FM P2P *** Connected to Peer: N0BBB @ 2026/11/27 22:09:44  Freq: 145000",
+        "2026/11/27 22:09:49 1.8.6.0 Vara FM P2P    FC EM A2OGUKLKI0X6 5339 4498 0",
+        "2026/11/27 22:09:55 1.8.6.0 Vara FM P2P *** Sending A2OGUKLKI0X6.",
+        "2026/11/27 22:10:04 1.8.6.0 Vara FM P2P *** Disconnected from Peer: N0BBB @ 2026/11/27 22:10:04",
+    ]
+    s = lp.parse_winlink_log(lines)
+    assert [(x.transport, x.peer) for x in s] == [("Vara FM P2P", "N0BBB")]
+    assert s[0].transfers[0].mid == "A2OGUKLKI0X6"

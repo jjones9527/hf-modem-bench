@@ -30,6 +30,14 @@ about 1.5 s every 30 s). For the host this is busy detection off, as the test pl
 every modem. Only station 2's link (the caller) goes through the relay; station 1 answers
 calls whether or not its modem reports BUSY.
 
+--vara-connected: a modem whose link-up line is "CONNECTED <peer> <n> <bandwidth>" (the other
+station, then a number) has the line rewritten into VARA's "CONNECTED <caller> <called> <bandwidth>",
+which Winlink Express reads as caller and called station (27 Nov 2026: given a number in the second
+place, Winlink took it for the peer's callsign, logged "Invalid callsign" and stopped). The relay
+knows this station's call from the host's MYCALL and the direction from the host's CONNECT (sent:
+this station calls). Every rewrite is logged with the original line. Nothing else is touched. Use it
+on every station of such a modem, including station 1 (--listen 8300 to the modem moved to 8340).
+
 These change the system under test; record them with every result.
 """
 from __future__ import annotations
@@ -43,8 +51,11 @@ from datetime import datetime, timezone
 
 class State:
     """What the relay knows about the link, for --hold-timeout-disconnect."""
-    def __init__(self, hold: bool, idle_s: float, drop_busy: bool = False):
+    def __init__(self, hold: bool, idle_s: float, drop_busy: bool = False, vara_connected: bool = False):
         self.hold, self.idle_s, self.drop_busy = hold, idle_s, drop_busy
+        self.vara_connected = vara_connected
+        self.mycall = ""
+        self.calling = False      # the host sent CONNECT since the last DISCONNECTED
         self.last_host_data = time.monotonic()
         self.buffer = 0
 
@@ -80,6 +91,22 @@ async def pump(reader, writer, log: Log, port: str, direction: str, lines: bool,
                 ln = raw.decode("latin-1").strip()
                 if direction == "modem>host" and (m := re.match(r"BUFFER (\d+)$", ln)):
                     st.buffer = int(m.group(1))
+                if direction == "host>modem" and (m := re.match(r"MYCALL (\S+)", ln)):
+                    st.mycall = m.group(1)
+                if direction == "host>modem" and ln.startswith("CONNECT "):
+                    st.calling = True
+                if (direction == "modem>host" and ln == "DISCONNECTED") or \
+                        (direction == "host>modem" and ln in ("DISCONNECT", "ABORT")):
+                    st.calling = False
+                if (direction == "modem>host" and st.vara_connected
+                        and (m := re.match(r"CONNECTED (\S+) (\d+)(?: (\S+))?$", ln))):
+                    peer, bw = m.group(1), m.group(3) or ""
+                    a, b = (st.mycall, peer) if st.calling else (peer, st.mycall)
+                    new = f"CONNECTED {a} {b}" + (f" {bw}" if bw else "")
+                    writer.write(new.encode("latin-1") + b"\r")
+                    await writer.drain()
+                    log.write(port, direction, f"{new} [REWRITTEN from {ln!r}: VARA form]")
+                    continue
                 if direction == "modem>host" and st.drop_busy and ln in ("BUSY ON", "BUSY OFF"):
                     log.write(port, direction, f"{ln} [DROPPED: busy detection off, not passed to host]")
                     continue
@@ -109,6 +136,8 @@ async def pump(reader, writer, log: Log, port: str, direction: str, lines: bool,
 def handler(target: int, log: Log, port: str, lines: bool, st: State):
     async def handle(host_r, host_w):
         log.write(port, "--", f"host connected from {host_w.get_extra_info('peername')}")
+        if lines:
+            st.calling = False
         try:
             tnc_r, tnc_w = await asyncio.open_connection("127.0.0.1", target)
         except OSError as e:
@@ -128,14 +157,17 @@ async def main() -> None:
     ap.add_argument("--log", required=True)
     ap.add_argument("--hold-timeout-disconnect", action="store_true")
     ap.add_argument("--drop-busy", action="store_true", help="don't pass the modem's BUSY ON/OFF to the host")
+    ap.add_argument("--vara-connected", action="store_true",
+                    help="rewrite 'CONNECTED <peer> <n> <bw>' into VARA's 'CONNECTED <caller> <called> <bw>'")
     ap.add_argument("--idle-s", type=float, default=240.0,
                     help="host data-port silence that marks a DISCONNECT as the 5-min timer's (default 240)")
     a = ap.parse_args()
     log = Log(a.log)
-    st = State(a.hold_timeout_disconnect, a.idle_s, a.drop_busy)
+    st = State(a.hold_timeout_disconnect, a.idle_s, a.drop_busy, a.vara_connected)
     log.write("--", "--", f"relay start: {a.listen}/{a.listen + 1} -> {a.target}/{a.target + 1}"
                           + (f", holding timer DISCONNECTs (idle >= {a.idle_s:.0f} s)" if st.hold else "")
-                          + (", dropping BUSY reports" if st.drop_busy else ""))
+                          + (", dropping BUSY reports" if st.drop_busy else "")
+                          + (", rewriting CONNECTED into VARA's form" if st.vara_connected else ""))
     ctl = await asyncio.start_server(handler(a.target, log, "CTL", True, st), "127.0.0.1", a.listen)
     dat = await asyncio.start_server(handler(a.target + 1, log, "DAT", False, st), "127.0.0.1", a.listen + 1)
     print(f"relay {a.listen}/{a.listen + 1} -> {a.target}/{a.target + 1}, logging to {a.log}", flush=True)

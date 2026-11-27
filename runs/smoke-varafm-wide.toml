@@ -1,0 +1,31 @@
+# FM stage bring-up (27 Nov 2026): VARA FM 4.4.1 Wide (FM Mode=2), registered at both ends (both stations VA3ZTF),
+# one-way station 2 -> station 1 through the bench relay (8320 -> 8310), started by hfbench_start_varafm.ps1 at its
+# installed ALC drive level (-5, not yet set to the reference). IONOS WGN at 30, 6 kHz bandwidth (300-6,300 Hz) for
+# a Wide signal. One 5 KB message: does Winlink Express drive VARA FM P2P on this bench? Not a result.
+[campaign]
+name = "smoke-varafm-wide"
+stage = "smoke"
+replicates = 1
+profiles = ["WGN"]
+snr_db = [30]
+order = "sequential"
+abort_minutes = 30
+abort_retries = 3
+time_box_minutes = 15
+
+[ionos]
+bandwidth_hz = 6000
+multipaths = 2
+
+[payload]
+file = "Text_5KB"
+bytes = 5120
+sha256 = "85741279e9a689624407e58e599340c048a72fdd56c9695345c6a1ac827384d4"
+messages = 1
+
+[[modems]]
+name = "VARA FM"
+version = "4.4.1"
+
+[[impairments]]
+name = "none"

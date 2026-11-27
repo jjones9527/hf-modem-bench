@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run bench campaigns one after another, unattended, from this machine over SSH.
 #   HFBENCH_HOST=user@host scripts/bench_chain.sh LOG MODEM CAMPAIGN:RUNS[:relay] ...
-# MODEM: ARDOP, VARA, Mercury, Data2G, ULTRA or Aether (which hang check to use, and how to restart it;
+# MODEM: ARDOP, VARA, VARAFM, Mercury, Data2G, ULTRA or Aether (which hang check to use, and how to restart it;
 # ULTRA restarts at its saved drive, hfbench\ultra\drive.txt).
 # For each campaign: start it on the bench (hfbench_start_campaign.ps1 -AutoContinue
 # -Recover [-Relay]), log every run result, watch for a hung modem (Mercury, Data2G: its
@@ -24,6 +24,7 @@ restart_modem() {  # $1 station
     Data2G) ps "hfbench_start_data2g.ps1 -Station $1" >> "$L" ;;
     Mercury) ps "hfbench_restart_mercury.ps1 -Station $1" >> "$L" ;;
     VARA) ps "hfbench_start_vara.ps1 -Station $1" >> "$L" ;;
+    VARAFM) ps "hfbench_start_varafm.ps1 -Station $1" >> "$L" ;;
     ULTRA) ps "hfbench_start_ultra.ps1 -Station $1" >> "$L" ;;
     Aether) ps "hfbench_start_aether.ps1 -Station $1" >> "$L" ;;
   esac
@@ -59,7 +60,9 @@ run_campaign() {  # $1 campaign $2 max runs $3 "-Relay" or ""
     fi
     break
   done
-  local pl=Text_5KB; case $c in *50k*|smoke*|cal*|peak*|*level*) pl=Text_50KB ;; esac
+  # the payload set from the run sheet (payload_file); older sheets: guess from the name
+  local pl; pl=$(cmd "powershell -NoProfile -Command \"(Import-Csv %USERPROFILE%\\hfbench\\runs\\$c\\runsheet.csv)[0].payload_file\"" | tr -d '[:space:]')
+  case $pl in Text_*) ;; *) pl=Text_5KB; case $c in *50k*|smoke*|cal*|peak*|*level*) pl=Text_50KB ;; esac ;; esac
   local v; v=$(cmd "cd hfbench && $hf results -d runs\\$c --verify payloads\\$pl"); echo "$v" >> "$L"
   say "$c ended: $(echo "$v" | grep -E '^total:|attachments checked' | tr '\n' ' ')"
 }

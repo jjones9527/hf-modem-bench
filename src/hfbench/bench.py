@@ -365,7 +365,10 @@ def set_remote_callsign(install_dir: str | Path, session_type: str, remote: str)
     value ('' if none), or None for a non-P2P type or a missing file/section."""
     if "P2P" not in session_type:
         return None
-    key = ("Vara P2P" if session_type.startswith("Vara") else session_type) + " Remote Callsign="
+    # VARA HF-type sessions share 'Vara P2P'; VARA FM has its own key (27 Nov 2026, 1.8.6.0:
+    # 'Vara FM P2P Remote Callsign', else its session window opens with an empty call box)
+    key = ("Vara P2P" if session_type.startswith("Vara") and not session_type.startswith("Vara FM")
+           else session_type) + " Remote Callsign="
     ini = Path(install_dir) / "RMS Express.ini"
     if not ini.exists():
         return None
@@ -433,14 +436,29 @@ MODEM_PROFILES = {
     # (hfbench_start_aether.ps1, one install and config per station), not launched by
     # Winlink; recovery restarts both daemons. Ports 8300/8310 (bring-up 19 Nov 2026).
     "Aether HF": ModemProfile("Vara HF P2P", "", "", verified=False, restart="hfbench_start_aether.ps1"),
+    # VARA FM 4.4.1: C:\VARA FM and C:\VARA FM 2, started by hfbench_start_varafm.ps1 (Winlink's
+    # auto launch off), so recovery leaves it running: no TNC path. Ports 8300/8310 (27 Nov 2026).
+    "VARA FM": ModemProfile("Vara FM P2P", "", "", verified=False),
 }
+
+# Profiles for modems not named in this repository (unreleased builds tested privately):
+# a JSON object {"name": {"session_type": ..., "tnc1": "", "tnc2": "", "restart": ""}} in this
+# file in the working directory. Git-ignored.
+LOCAL_PROFILES = "modem-profiles.local.json"
 
 
 def modem_profile(name: str) -> ModemProfile:
-    for k, v in MODEM_PROFILES.items():
+    import json
+
+    profiles = dict(MODEM_PROFILES)
+    local = Path(LOCAL_PROFILES)
+    if local.exists():
+        for k, v in json.loads(local.read_text(encoding="utf-8")).items():
+            profiles[k] = ModemProfile(**v)
+    for k, v in profiles.items():
         if k.lower() == (name or "").strip().lower():
             return v
-    raise AutomationError(f"no modem profile for {name!r}; known: {', '.join(MODEM_PROFILES)}")
+    raise AutomationError(f"no modem profile for {name!r}; known: {', '.join(profiles)}")
 
 
 class WinlinkAutomation:
