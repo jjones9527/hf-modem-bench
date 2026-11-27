@@ -47,16 +47,20 @@ def main():
     ap.add_argument("src")
     ap.add_argument("out")
     ap.add_argument("--charts", default="logs/archive/reports/interim-wgn")
+    ap.add_argument("--links-from", help="resolve relative links as if the Markdown were in this folder "
+                    "(for a copy kept outside docs/, e.g. a private edition)")
+    ap.add_argument("--footer", help="replace the closing note (which links the Markdown on GitHub)")
     a = ap.parse_args()
     src = Path(a.src)
     text = src.read_text()
+    base = Path(a.links_from) if a.links_from else src.parent
 
     # links to repository files -> GitHub
     def link(m):
         label, target = m.group(1), m.group(2)
         if re.match(r"^(https?:|#|mailto:)", target):
             return m.group(0)
-        p = (src.parent / target).resolve().relative_to(Path.cwd().resolve())
+        p = (base / target).resolve().relative_to(Path.cwd().resolve())
         kind = "tree" if target.endswith("/") or (Path.cwd() / p).is_dir() else "blob"
         return f"[{label}]({REPO}/{kind}/{BRANCH}/{p.as_posix()})"
     text = re.sub(r"(?<!!)\[([^\]]+)\]\(([^)]+)\)", link, text)
@@ -87,7 +91,8 @@ def main():
     html = re.sub(r"<table>.*?</table>", table, html, flags=re.S)
 
     title = re.search(r"<h1[^>]*>(.*?)</h1>", html).group(1)
-    footer = (f'<p class="cover-note">From the hf-modem-bench project: {REPO}. This PDF is generated from '
+    footer = (f'<p class="cover-note">{a.footer}</p>' if a.footer else
+              f'<p class="cover-note">From the hf-modem-bench project: {REPO}. This PDF is generated from '
               f'<a href="{REPO}/blob/{BRANCH}/{src.as_posix()}">{src.as_posix()}</a>; the Markdown there is the current version.</p>')
     doc = f"<!doctype html><html><head><meta charset='utf-8'><title>{title}</title><style>{CSS}</style></head><body>{html}{footer}</body></html>"
     with tempfile.TemporaryDirectory() as td:
