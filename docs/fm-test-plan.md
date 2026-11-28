@@ -1,4 +1,4 @@
-# FM modem test plan (draft, 27 Nov 2026)
+# FM modem test plan (draft, 27 Nov 2026; bring-up notes 28 Nov)
 
 **Status:** draft for the operator's review. Nothing here is decided until it's recorded in the Decisions table of [test-plan.md](test-plan.md).
 
@@ -28,7 +28,7 @@ So the FM stages answer "how does each modem perform against audio S:N", which i
 
 | Modem | Version | Interface | Licence | Notes |
 | --- | --- | --- | --- | --- |
-| VARA FM | latest release, pinned for the stage | VARA TCP, session type "Vara FM P2P" | Registration at **both** ends, as decided for VARA HF (D2) | Narrow and Wide modes are separate campaigns |
+| VARA FM | **4.4.1** (C:\VARA FM, C:\VARA FM 2; bring-up 27 Nov 2026) | VARA TCP, session type "Vara FM P2P" | Registration at **both** ends, as decided for VARA HF (D2) | Narrow and Wide modes are separate campaigns |
 | Loki FM | the `v0.1.0-testNN` release current at bring-up, pinned | Loki host interface, TCP 8600/8601 (`MYCALL`, `PROFILE NARROW/WIDE`, `CONNECT`, ...) | GPL-3, free | Profile is a user setting; both stations must match |
 
 ## 3. Matrix (per modem, per profile)
@@ -50,8 +50,8 @@ Starter matrices for VARA FM are in `runs/fm-varafm-*.toml` (S:N points above, d
 
 ## 4. Tooling needed
 
-1. **VARA FM modem profile** in `bench.py` `MODEM_PROFILES`: added as `"VARA FM": ModemProfile("Vara FM P2P", "", "", verified=False)`. Verify the session-type name and window titles at bring-up, as for VARA HF, then set `verified=True`.
-2. **Relay:** check whether Winlink Express's 5-minute P2P DISCONNECT also hits VARA FM sessions (D6). If so, run with `-Relay` and label results, as for VARA HF.
+1. **VARA FM: done at bring-up (27 Nov, commit `a4ce195`).** Profile `"VARA FM"` (`Vara FM P2P`, still `verified=False`), `hfbench_start_varafm.ps1`, runner fixes for VARA FM's connect line, session window and remote-callsign ini key, and the relay's `--vara-connected` rewrite. Smoke 1/1 identical at WGN 30, IONOS 6 kHz. Set `verified=True` after the next clean smoke runs.
+2. **Relay:** VARA FM runs through the relay (`hfbench_start_relay.ps1`, more than one relay with `-Listen/-Target/-Stop`). Label results as for VARA HF (D6).
 3. **Loki FM runner.** Loki's own test mode (`--repeat N --pause S`, a series file, automatic test answering at the answering station) can carry the workload. Needed:
    - a `hfbench` step that sets the IONOS per run from the run sheet and waits while Loki runs its series;
    - a parser for Loki's series/session report into `sessions.csv` / `transfers.csv` (format from `jrtrint/open-fm-modem` `results/`: S:N dB, net bit/s per transfer), with a payload check equal to Winlink's;

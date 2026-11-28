@@ -21,7 +21,7 @@ Read these instead of the whole history:
 | Bench-machine scripts | `scripts/windows/README.md` |
 | Published results | `docs/wgn-report.md` (white noise) |
 
-As of 27 Nov 2026: white-noise stage complete for five modems; fading (MPG/MPM/MPP, N5TW sweep) done for VARA HF, Data2G MPG done, then Data2G MPM and MPP, Mercury dev build, ARDOP, Aether HF. Update this line when the stage changes.
+As of 28 Nov 2026: white-noise stage complete for five modems. Fading (MPG/MPM/MPP, N5TW sweep) done for VARA HF and Data2G (420/420 each); still to run: Mercury dev build, ARDOP, Aether HF. FM stage: VARA FM 4.4.1 bring-up started 27 Nov (smoke 1/1 at WGN 30, IONOS 6 kHz); plan in `docs/fm-test-plan.md`. Update this line when the stage changes.
 
 ## Rules that are easy to get wrong
 
