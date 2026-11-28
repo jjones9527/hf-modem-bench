@@ -26,3 +26,7 @@ logs/private/
 
 # extra modem profiles for unreleased modems tested privately (bench.LOCAL_PROFILES)
 modem-profiles.local.json
+
+# Claude Code: per-session handoff notes and personal settings
+.claude/handoff/
+.claude/settings.local.json
