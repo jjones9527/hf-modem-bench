@@ -1,0 +1,31 @@
+# FM head-to-head workload (28 Nov 2026): one 10000-byte message each way per session (Text_10KB), the whole session
+# timed connect to disconnect, 5 sessions per setting. VARA FM 4.4.1 Wide (FM Mode=2), ALC Drive Level -2 at both
+# ends (bench level), driven by Winlink Express as Vara FM P2P; station 2 calls, through the bench relay
+# (8320 -> 8310). IONOS WGN 6, 6 kHz. Follows hth-varafm-wide-90k-w20 (WGN 20).
+[campaign]
+name = "hth-varafm-wide-10k"
+stage = "coarse"
+replicates = 5
+profiles = ["WGN"]
+snr_db = [6]
+order = "sequential"
+abort_minutes = 45
+abort_retries = 3
+time_box_minutes = 30
+
+[ionos]
+bandwidth_hz = 6000
+multipaths = 2
+
+[payload]
+file = "Text_10KB"
+bytes = 10000
+sha256 = "6e98fd94cdb4c0a61c666f87d2fa53e0a284a04822d137ba4e1c83a1364d8b99"
+messages = 2
+
+[[modems]]
+name = "VARA FM"
+version = "4.4.1"
+
+[[impairments]]
+name = "none"
