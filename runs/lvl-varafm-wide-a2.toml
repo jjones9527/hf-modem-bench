@@ -1,0 +1,30 @@
+# Level check (27 Nov 2026): VARA FM 4.4.1 Wide (FM Mode=2), ALC Drive Level -2 (at -5 the data arrived 7.7 dB under the reference tone, peaks under 700 mV p-p), registered at both ends,
+# station 2 through the bench relay. IONOS WGN 40, 6 kHz. 3 x 50 KB one-way station 2 -> 1: data-burst power at
+# station 1 (6 kHz recorder, listen6k-*) against the reference tone. Operator watches the IONOS Lvl. Not a result.
+[campaign]
+name = "lvl-varafm-wide-a2"
+stage = "level"
+replicates = 1
+profiles = ["WGN"]
+snr_db = [40]
+order = "sequential"
+abort_minutes = 30
+abort_retries = 3
+time_box_minutes = 15
+
+[ionos]
+bandwidth_hz = 6000
+multipaths = 2
+
+[payload]
+file = "Text_50KB"
+bytes = 51200
+sha256 = "3ec10a0b30de0039bb0b949d7e160a5d4625c03ba2f245a60785d3973e0279f9"
+messages = 3
+
+[[modems]]
+name = "VARA FM"
+version = "4.4.1"
+
+[[impairments]]
+name = "none"

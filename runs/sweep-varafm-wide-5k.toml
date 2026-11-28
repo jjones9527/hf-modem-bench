@@ -1,0 +1,35 @@
+# FM Stage 1 (27 Nov 2026): VARA FM 4.4.1 Wide (FM Mode=2), registered at both ends (both stations VA3ZTF), ALC Drive
+# Level -2 on both (bench level: data 4.7 dB under the reference tone, IONOS peaks about 1,000 mV p-p; the meter and its
+# own digital peaks allow no more). One-way station 2 -> station 1, station 2 through the bench relay (8320 -> 8310),
+# recovery on, 60-min time box. IONOS WGN, 6 kHz bandwidth (BANDWIDTH:6000, set over USB; its S:N stays referenced to
+# 3 kHz). Measured S:N over 300-6,300 Hz (listen6k-*) is the axis. Same settings, seeds and order as the other FM Wide modem.
+# 100 KB at WGN 40, 30, 20; 5 KB at 20, 12, 6, 0 (the 5 KB campaign runs first, its WGN 0 runs at the top: operator
+# watches the IONOS Lvl).
+[campaign]
+name = "sweep-varafm-wide-5k"
+stage = "coarse"
+replicates = 3
+profiles = ["WGN"]
+snr_db = [20, 12, 6, 0]
+order = "blocked-random"
+order_seed = 72
+abort_minutes = 90
+abort_retries = 3
+time_box_minutes = 60
+
+[ionos]
+bandwidth_hz = 6000
+multipaths = 2
+
+[payload]
+file = "Text_5KB"
+bytes = 5120
+sha256 = "85741279e9a689624407e58e599340c048a72fdd56c9695345c6a1ac827384d4"
+messages = 10
+
+[[modems]]
+name = "VARA FM"
+version = "4.4.1"
+
+[[impairments]]
+name = "none"

@@ -423,7 +423,7 @@ def cmd_audio(args):
 
         if args.acmd == "listen":
             stations = (audio.station_from_ardop_ini(1, args.s1), audio.station_from_ardop_ini(2, args.s2))
-            series = audio.record_band_power(stations, args.minutes * 60)
+            series = audio.record_band_power(stations, args.minutes * 60, band=tuple(args.band))
             t0 = min(t for v in series.values() for t, _ in v) if any(series.values()) else 0
             t1 = max(t for v in series.values() for t, _ in v) if any(series.values()) else 0
             ptt = {}
@@ -432,7 +432,8 @@ def cmd_audio(args):
                 ivs = [iv for p in logs for iv in lp.parse_ardop_ptt(p)]
                 ptt[st] = [(a.timestamp(), b.timestamp()) for a, b in ivs
                            if t0 <= a.timestamp() <= t1]
-            saved = {"setting_snr": args.setting, "series": {str(k): v for k, v in series.items()},
+            saved = {"setting_snr": args.setting, "band_hz": list(args.band),
+                     "series": {str(k): v for k, v in series.items()},
                      "ptt": {str(k): v for k, v in ptt.items()}}
             if args.json:
                 Path(args.json).write_text(json.dumps(saved))
@@ -696,6 +697,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--s1", default=r"C:\RMS Express")
     s.add_argument("--s2", default=r"C:\RMS Express 2")
     s.add_argument("--json", help="save the recording summary (band power + PTT) for re-analysis")
+    s.add_argument("--band", type=float, nargs=2, metavar=("LO", "HI"), default=[300.0, 3300.0],
+                   help="measurement band in Hz (default 300 3300, the IONOS 3 kHz band; "
+                        "300 6300 for its 6 kHz band, e.g. VARA FM Wide)")
     s.set_defaults(func=cmd_audio)
     s = au.add_parser("listen-report", help="re-analyze saved listen --json file(s)")
     s.add_argument("json_in", nargs="+", help="one or more listen JSON files (back-to-back recordings are merged)")

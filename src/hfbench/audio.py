@@ -555,7 +555,7 @@ def format_listen(r: dict) -> str:
 
 
 def record_band_power(stations: tuple[Station, Station], seconds: float, *, block: int = 1024,
-                      say=print) -> dict[int, list[tuple[float, float]]]:
+                      say=print, band: tuple[float, float] = BAND) -> dict[int, list[tuple[float, float]]]:
     """Record both microphones for `seconds` (Ctrl+C stops early), keeping only
     per-block band power with a wall-clock timestamp. Desktop session only."""
     import queue
@@ -586,7 +586,7 @@ def record_band_power(stations: tuple[Station, Station], seconds: float, *, bloc
                 st, t, x = q.get(timeout=0.5)
             except queue.Empty:
                 continue
-            series[st].append((t, band_power(x, fs_of[st])))
+            series[st].append((t, band_power(x, fs_of[st], band)))
     except KeyboardInterrupt:
         say("stopped")
     finally:
