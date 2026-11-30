@@ -73,10 +73,26 @@ brackets):
 **420 of 420 delivered, all identical; connect 8 s in every run.** MPG and MPM are within run-to-run
 spread of each other at every setting. MPP costs 15-25 % at 20-30 dB; from 15 dB down it is level with
 MPG and MPM (at 10 and 0 dB slightly ahead, by more than their run-to-run spread). The IONOS S:N is its
-setting, the average over the fading; measured S:N from the recordings (to 24 Nov 04:24 UTC: MPP's last
-four 5 KB runs fall after it) is still to do. Against N5TW's 2020 VARA on MPG (about 3.9, 2.6 and 1.6
-kbit/s at 30, 25 and 20 dB), these are lower at the top and about equal at 20 dB; our VARA runs 5.4 dB
-under the reference level (its peaks), so measured S:N will place them. One run (fade-vara-mpm-50k-0006)
+setting, the average over the fading. Measured data S:N per run (`scripts/txlog_snr.py`, transmit log
+and station 1's recording; same order as the table above):
+
+| IONOS S:N | MPG | MPM | MPP |
+|---|---|---|---|
+| 30 | 23.4 / 23.4 dB | 24.1 / 24.4 dB | 24.6 / 24.7 dB |
+| 25 | 20.5 / 20.5 | 21.6 / 21.2 | 21.5 / 21.5 |
+| 20 | 16.8 / 16.4 | 17.4 / 17.4 | 17.6 / 17.4 |
+| 15 | 12.6 / 13.3 | 13.2 / 13.3 | 13.0 / – |
+| 10 | 9.0 / 9.0 | 9.2 / 9.0 | 9.0 / 9.2 (first 17 blocks only) |
+| 5 | 5.3 / 5.3 | 5.5 / 5.8 | 5.9 / – |
+| 0 | 1.7 / 1.6 | 2.3 / 2.6 | – / – |
+
+MPP's last four 5 KB runs (24 Nov 05:20-06:48 UTC) have no measured S:N: the transmit log and the
+recorder both stopped at 04:24 UTC and restarted at 11:05, so those runs (all 10/10 delivered) count only
+by setting. Measured S:N sits 5-7 dB under the setting at 25-30, about 3 dB under at 20 and 15, on it at
+5-10, and 1.6-2.6 dB above it at 0. The three channels sit within about 1 dB of each other at every
+setting, so the throughput comparison between them stands as it is. N5TW's 2020 VARA on MPG (about 3.9,
+2.6 and 1.6 kbit/s at 30, 25 and 20 dB) is by setting and can't be placed on this axis; at our settings
+of 30, 25 and 20 dB VARA measured 23.4, 20.5 and 16.6 dB. One run (fade-vara-mpm-50k-0006)
 hit a runner COM error while preparing and was run again after the 5 KB set. MPP was paused 22 Nov 06:40
 UTC for other work and run 23-24 Nov (22:52-06:48 UTC), on the same Winlink Express 1.8.6.0.
 
@@ -110,5 +126,37 @@ recording (`scripts/txlog_snr.py`), per run; net bit/s (per-message median in br
 **140 of 140 delivered, all identical; connect 4-5 s (one 20 s).** Net 3,632 bit/s over the 50 KB sessions,
 571 over the 5 KB. Measured S:N is 6-7 dB under the setting at 25-30 and within 1.5 dB of it from 15 down
 (at the top the modem's own signal level, now lower, limits it). Against VARA HF on the same preset
-(above), net, by IONOS setting (VARA's measured S:N is still to do), Data2G is about 2.1-2.5 x faster at
+(above), net, by IONOS setting, Data2G is about 2.1-2.5 x faster at
 20-30 dB, 1.6 x at 15, 2.3 x at 10, 2.7 x at 5 and 2.5 x at 0 dB. MPP and MPM follow at -5.0.
+
+### Data2G 0.5.1 on fading channels, MPP and MPM (27 Nov 2026)
+
+Same set-up as MPG: `output_volume=-5.0` at both stations, relay, 2 runs per setting, same seeds and order.
+MPP: `lvl-data2g-mpp-v5` level check at S:N 0 with the operator watching (IONOS Lvl peaks under
+1,000 mV p-p), then `fade-data2g-mpp-50k` 11:23-13:11 and `fade-data2g-mpp-5k` 13:12-14:48 UTC. MPM (peaks
+about 1,000-1,100 mV p-p at S:N 0, under the 1,200 limit): `fade-data2g-mpm-5k` 17:33-19:17, then
+`fade-data2g-mpm-50k` 19:18-21:02 UTC. Measured data S:N per run (`scripts/txlog_snr.py`) and net bit/s
+(per-message median in brackets):
+
+| IONOS S:N | Payload | MPP measured S:N | MPP net bit/s | MPM measured S:N | MPM net bit/s |
+|---|---|---|---|---|---|
+| 30 | 50 KB | 23.6 / 23.8 dB | 4,228 (4,755) / 4,244 (4,815) | 24.2 / 24.5 dB | 4,336 (4,889) / 4,358 (5,039) |
+| 25 | 50 KB | 20.8 / 20.8 | 3,891 (4,556) / 3,860 (4,410) | 20.6 / 20.5 | 4,342 (4,889) / 4,227 (4,889) |
+| 20 | 50 KB | 17.8 / 17.9 | 3,216 (3,606) / 3,225 (3,551) | 17.6 / 17.5 | 3,234 (3,498) / 3,266 (3,517) |
+| 15 | 5 KB | 14.0 / 14.6 | 1,556 (2,064) / 1,577 (1,950) | 13.7 / 13.8 | 1,416 (2,063) / 1,416 (1,898) |
+| 10 | 5 KB | 10.1 / 10.3 | 1,136 (1,474) / 1,161 (1,473) | 10.4 / 10.1 | 1,056 (1,418) / 1,062 (1,473) |
+| 5 | 5 KB | 5.3 / 5.4 | 611 (709) / 622 (736) | 5.8 / 5.4 | 601 (693) / 544 (596) |
+| 0 | 5 KB | 0.5 / 0.1 | 360 (390) / 347 (382) | 0.3 / -0.7 | 349 (377) / 274 (301) |
+
+**280 of 280 delivered, all identical (receiver-side check on every message); connect 4-5 s.** With MPG
+(above), Data2G fading is complete: 420 of 420, all identical.
+
+- **Data2G hardly notices the channel.** At 30 dB all three channels give 4.2-4.4 kbit/s; at 25 dB MPP is
+  about 9 % under MPG and MPM; from 20 dB down MPP and MPM equal or beat MPG (at 0 dB 347-360 bit/s on MPP
+  against 274-297 on MPG). VARA HF, by contrast, loses 15-25 % on MPP at 20-30 dB.
+- **Measured S:N agrees across channels** within about 1 dB at each setting, and sits 6-7 dB under the
+  setting at 25-30, 2-3 dB under at 20, and within about 1.3 dB of it from 15 down.
+- **Against VARA HF at the same measured S:N:** at 20-30 dB both modems measured within about 1 dB of each
+  other, so the 2.1-3.0 x lead holds on the measured axis. At the 0 dB setting VARA measured 1.6-2.6 dB and
+  Data2G -0.7-0.5 dB, so the by-setting ratio (about 2.5-2.7 x) understates Data2G's lead there: Data2G
+  delivered 2.1-2.8 x VARA's net with about 2 dB less S:N.
