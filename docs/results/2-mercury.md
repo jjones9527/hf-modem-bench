@@ -299,3 +299,51 @@ the second, and the 1.9.24 question is answered.**
 - Install note for the developers: the Windows installer overwrites `mercury.ini`
   (installer.iss `[Files]` has `ignoreversion` and no `onlyifdoesntexist`), so an
   update resets a station's settings (ports, sound card).
+
+### retest-mercuryv2: development build 19947164, freeze and timer-DISCONNECT re-test (30 Nov 2026, 13:35-18:20 UTC)
+
+**Build.** The developers asked (PR #581, 18 Nov) for the `mercuryv2` branch head with
+`[tnc] absorb_idle_disconnect_s = 240` on the sending station, not a release. Head on 30 Nov:
+19947164 (29 Nov, 57 commits past 1.9.26, CI green; it adds the PSK3 rung and refuses 1.9.26 and
+older). CI builds Windows but publishes no artifact, so the engine was built here (`make windows`,
+MinGW GCC 16.2, `mercury.exe` sha256 8c325f4e…4479) and run as `mercury-19947164.exe` at both
+stations, next to the 1.9.26 release (zip over both installs, `mercury.ini` kept). It logs
+"Mercury 1.9.26 (git 19947164)". The relay only logged: Winlink's timer DISCONNECTs reached
+Mercury.
+
+**Level.** From 1.9.25 every mode peaks at -2 dBFS at `tx_gain_db` 0 (was -6) and is clipped harder.
+At -0.5 / -1.0 dB (1.9.24's peak) the IONOS Lvl went over 1,400 mV p-p in the connect phase
+(`cal-mercuryv2`, operator) and the run was stopped. At **-7.5 (station 1) / -8.0 (station 2)**
+the Lvl peaks under 700 mV p-p; `cal-mercuryv2b` (WGN 40): 3/3 identical, net 1,188 bit/s.
+The data then arrives about 1.2 dB under 1.9.23's calibrated level (below); the operator kept this
+level (D5 exception, peak-limited on the IONOS meter, like VARA HF).
+
+**Result: 60/60 delivered, 60/60 attachments identical, 6/6 runs completed, no freeze, no ERR in
+either log.** Same design as retest-mercury-1924 (10 x Text_50KB one-way 2 -> 1, 60-min time box),
+where 1.9.24 froze in 2 of 3 sessions. Measured data S:N from the transmit log and station 1's
+recording (`scripts/txlog_snr.py`, listen-20261130-1332-1..5):
+
+| Run | WGN | Measured S:N | Delivered | Goodput (median/msg) | Net | Session |
+|---|---|---|---|---|---|---|
+| 0001 | 40 | 24.3 dB | 10/10 | 1,462 bit/s | 1,254 bit/s | 44.9 min |
+| 0002 | 40 | 24.3 | 10/10 | 1,526 | 1,232 | 45.6 |
+| 0005 | 40 | 24.4 | 10/10 | 1,339 | 1,235 | 45.5 |
+| 0003 | 22 | 16.3 | 10/10 | 1,540 | 1,265 | 44.5 |
+| 0004 | 22 | 16.4 | 10/10 | 1,542 | 1,321 | 42.6 |
+| 0006 | 22 | 16.4 | 10/10 | 1,541 | 1,336 | 42.1 |
+
+- **The freeze (#579) did not recur** in six 42-46 min sessions, 4.4 h of reception. With 1.9.23
+  and 1.9.24 the receiver froze in 8 of 16 such sessions, most often at WGN 22.
+- **The timer-DISCONNECT absorb (#581) worked without the relay.** Winlink's 5-minute timer fired
+  once (station 2, 14:29:45 UTC, "no host data for 300 s, 17176 bytes still to deliver"); Mercury
+  absorbed it and the session went on to deliver all 10. Every other DISCONNECT (the real ends)
+  passed through. A 50 KB message now takes about 4.5 min, so the timer rarely comes due.
+- **Speed is flat from 16 to 24 dB:** per-message rates cluster at about 1,310 and 1,540 bit/s at
+  both settings, so 16.4 dB already reaches the top rate this build uses at this level. At WGN 40
+  that is below 1.9.24 (goodput 2,097, net 1,738 bit/s at about 25.5 dB, one run); at WGN 22 it is
+  well above 1.9.23 (whose 50 KB sessions mostly froze there). A WGN sweep would give the curve.
+- **Station 2 (sender) logged 25 `[arq] Event queue full` warnings**, in two bursts (17 at
+  13:45 UTC, 8 at 18:02 UTC), with no effect on those runs. Noted for the developers.
+- One start stopped before run 1 with a Winlink UI-automation timeout (0x80131505; both windows
+  idle and responsive afterwards); restarted at 13:35. Station 2's Winlink currently runs as
+  VA3ZTF (from the VARA work), so these sessions were VA3ZTF -> VA3ZTF.
