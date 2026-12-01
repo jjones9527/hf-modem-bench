@@ -186,6 +186,41 @@ VIEWS = {
 }
 
 
+def _place_end_labels(fig, ax, labels: list[tuple], gap_pt: float = 11.0) -> None:
+    """Direct labels at each line's last point, nudged up or down (never sideways) so that
+    labels whose text would overlap keep at least gap_pt between their centres. Labels are
+    sorted by height and pushed apart in pairs; the points themselves never move."""
+    if not labels:
+        return
+    fig.canvas.draw()
+    to_pt = 72.0 / fig.dpi
+    rend = fig.canvas.get_renderer()
+    items = []
+    for x, y, text in labels:
+        dx, dy = ax.transData.transform((x, y))
+        t = ax.text(0, 0, text, fontsize=9)
+        w = t.get_window_extent(renderer=rend).width
+        t.remove()
+        items.append({"x": x, "y": y, "text": text, "px": dx, "py": dy, "w": w, "off": 0.0})
+    items.sort(key=lambda i: i["py"])
+    gap_px = gap_pt / to_pt
+    for _ in range(20):                         # relax until no overlapping pair is left
+        moved = False
+        for a, b in zip(items, items[1:]):
+            overlap_x = a["px"] < b["px"] + b["w"] + 6 and b["px"] < a["px"] + a["w"] + 6
+            d = (b["py"] + b["off"]) - (a["py"] + a["off"])
+            if overlap_x and d < gap_px:
+                push = (gap_px - d) / 2
+                a["off"] -= push
+                b["off"] += push
+                moved = True
+        if not moved:
+            break
+    for i in items:
+        ax.annotate(i["text"], (i["x"], i["y"]), xytext=(6, i["off"] * to_pt), textcoords="offset points",
+                    va="center", fontsize=9, color=INK)
+
+
 def plot(points: list[Point], out_dir: str | Path, *, ceiling_db: float | None = None,
          subtitle: str = "", exclude_settings: tuple[float, ...] = ()) -> list[Path]:
     """exclude_settings: IONOS settings left off the charts (still in points.csv), e.g. -10,
@@ -208,6 +243,7 @@ def plot(points: list[Point], out_dir: str | Path, *, ceiling_db: float | None =
             ax.set_facecolor(SURFACE)
             modems = [m for m in MODEM_SLOTS if any(p.modem.startswith(m) for p in plotted if p.profile == prof)]
             ymax = 0.0
+            end_labels = []                    # (x, y, text): placed once the axes are final
             for name in modems:
                 col = modem_color(name)
                 label_at = None
@@ -239,8 +275,7 @@ def plot(points: list[Point], out_dir: str | Path, *, ceiling_db: float | None =
                         if label_at is None or xs[-1] > label_at[0]:
                             label_at = (xs[-1], ys[-1], pts[0].modem)
                 if label_at:
-                    ax.annotate(label_at[2], label_at[:2], xytext=(6, 0), textcoords="offset points",
-                                va="center", fontsize=9, color=INK)
+                    end_labels.append(label_at)
             if ceiling_db is not None and not view:
                 ax.axvline(ceiling_db, color=INK2, lw=1, ls=(0, (4, 3)), zorder=1)
                 # at the foot of the line: the top is where the best points sit
@@ -279,6 +314,8 @@ def plot(points: list[Point], out_dir: str | Path, *, ceiling_db: float | None =
                 fig.legend(handles=handles, loc="lower center", ncol=min(len(handles), 4), fontsize=8,
                            frameon=False, labelcolor=INK, bbox_to_anchor=(0.5, 0.0))
             fig.tight_layout(rect=(0, 0.07 if handles else 0, 1, 1))
+            _place_end_labels(fig, ax, end_labels)
+            fig.tight_layout(rect=(0, 0.07 if handles else 0, 1, 1))   # again: make room for the labels
             for ext in ("png", "svg"):
                 f = out / f"{view}{metric}-{prof.lower()}.{ext}"
                 fig.savefig(f, facecolor=SURFACE)

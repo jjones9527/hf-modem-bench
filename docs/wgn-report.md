@@ -1,6 +1,6 @@
 # HF modems for Winlink in white noise: full report
 
-**ARDOP, Mercury, Data2G, VARA HF and Aether HF on one bench, 13–20 November 2026**
+**ARDOP, Mercury, Data2G, VARA HF and Aether HF on one bench, 13 November – 1 December 2026**
 
 This report gives every result from the white-noise stage of hf-modem-bench, how each was
 measured, and how far each can be trusted. Its purpose is to help Winlink users choose a modem.
@@ -10,6 +10,12 @@ including every fault, is in [results-log.md](results-log.md).
 **Scope.** Every result here is in white noise only: a steady channel with no fading and no
 multipath. Real HF fades, and the order can change in fading channels, which are tested next.
 Results apply to the versions named.
+
+**Updated 1 December 2026: Mercury.** Mercury 1.9.23's receiver froze in half of the long sessions in
+the first round (13–17 November). Its developers fixed that, and Mercury was re-tested on 30
+November – 1 December with a development build, `mercuryv2` 19947164 (29 November, newer than the
+1.9.26 release). The summary, comparison tables and charts now show that build. Mercury 1.9.23's
+results and what went wrong with it are kept in section 5.
 
 ## Contents
 
@@ -28,7 +34,7 @@ Results apply to the versions named.
 | **Data2G 0.5.1** | **5,233 bit/s** (29.4 dB) | **−13.9 dB** (15 bit/s; its limit is lower) | no corruption, no hang in 409 messages | 4–5 s |
 | **VARA HF 4.9.1** | 3,341 bit/s (25.8 dB) | −9.4 dB (20 bit/s); nothing at −12.4 dB | 1 corrupted message in 320, caught by Winlink | 8–9 s |
 | **Aether HF 0.2.0-beta.159** | 2,637 bit/s (28.8 dB) | −11.3 dB (20 bit/s); nothing at −13.9 dB | no corruption, no hang in 339 messages | 12 s |
-| **Mercury 1.9.23** | 1,621 bit/s (25.5 dB) | about −3 dB | receiver froze in 8 of 16 long sessions; 1 corrupted message, caught | 8 s |
+| **Mercury dev 19947164** | 1,331 bit/s (11.8 dB) | −9.0 dB (30 bit/s, 3 of 10 in an hour) | no corruption, no freeze in 31 sessions; 1 session lost to the receiving Winlink's timer (bench setting, since fixed) | 8 s |
 | **ARDOP 1.0.2.9** | 1,259 bit/s (21.9 dB) | about −3 dB; nothing at −6.0 dB | 6 corrupted messages in 328, caught, all at 15–18 dB | 6–7 s |
 
 Speeds are **net**: message bytes delivered × 8, divided by the whole session time from connect
@@ -42,18 +48,21 @@ the receiver** for each modem's own data frames, in a 3 kHz bandwidth.
 - **Aether HF** was third in good conditions. From about 5 to 12 dB it was level with VARA, and
     it kept delivering about 2 dB lower than VARA. Like Data2G, it had no corruption and no
     failures. It was the slowest to connect.
-- **Mercury and ARDOP** were well behind in speed and stopped working at about −3 dB. Mercury's
-    receiver freezes are fixed in its code but not yet in a release. ARDOP's corruptions come from
-    a weak frame check in 1.0.2.9 ([results log](results-log.md)).
+- **Mercury** (development build 19947164) no longer freezes, and now works far lower than 1.9.23:
+    it still delivered at −9.0 dB, slowly. Its speed levels off at about 1,330 bit/s from 12 dB up,
+    so in good conditions it is well behind the first three. From about −3 to 5 dB it is level with
+    VARA HF. 1.9.23 froze in 8 of 16 long sessions and stopped at about −3 dB.
+- **ARDOP 1.0.2.9** was behind in speed and stopped working at about −3 dB. Its corruptions come
+    from a weak frame check in 1.0.2.9 ([results log](results-log.md)).
 - No corrupted message ever reached a user: every corruption was caught by Winlink. Every
-    delivered attachment, over 1,700 in all, matched what was sent byte for byte.
+    delivered attachment, over 1,900 in all, matched what was sent byte for byte.
 
 ## 2. Modems
 
 | Modem | Version | Interface to Winlink Express | Bench level setting | Notes |
 |---|---|---|---|---|
 | ARDOP | 1.0.2.9 (bundled with Winlink) | Ardop P2P (Winlink starts the TNC) | `DriveLevel` 90 | busy detector off |
-| Mercury | 1.9.23 | Vara HF P2P (VARA-compatible TCP) | `tx_gain_db` +3.5 / +3.0 | 1.9.24 also tried (same freezes) |
+| Mercury | development build `mercuryv2` 19947164 (29 Nov); first round 1.9.23 | Vara HF P2P (VARA-compatible TCP) | `tx_gain_db` −7.5 / −8.0 (1.9.23: +3.5 / +3.0) | own 5-minute-timer handling on (sending station; both stations from 1 Dec); 1.9.24 also tried in the first round (same freezes) |
 | Data2G | 0.5.1 | Vara HF P2P | `output_volume` −1 | no switch for its busy detector |
 | VARA HF | 4.9.1, registered at both ends | Vara HF P2P | ALC drive −3 | both ends VA3ZTF (one licence) |
 | Aether HF | 0.2.0-beta.159 | Vara HF P2P (`aetherd`, headless) | `tx_level` 0.35 | busy reports and default project upload off |
@@ -108,7 +117,10 @@ The IONOS adds noise at a fixed level, so the S:N a modem gets depends on how lo
 - **Equal average power:** each modem's own level control was then set so its data frames
     arrive at the tone's average power.
 - **Exceptions:** VARA HF ran 5.4 dB under that level, because its peaks turned the IONOS level
-    meter red. Aether HF ran 0.9 dB under it, because its peaks would otherwise clip; it peaked at
+    meter red. Mercury's development build also ran under it: from 1.9.25 its fast modes peak 4 dB
+    higher and are clipped harder, and at the level that matched 1.9.23 they drove the IONOS input
+    meter to over 1,400 mV p-p. At the setting used, its fast modes arrive about 5 dB and its robust
+    low-S:N modes about 7.5–10 dB under the reference (the IONOS meter peaked under 700 and 500 mV p-p). Aether HF ran 0.9 dB under it, because its peaks would otherwise clip; it peaked at
     about 950 mV p-p on the IONOS with no red. ARDOP 1.0.2.9's PSK frames arrive 2.7–6.2 dB under
     its 4FSK frames at the same drive.
 - **Why it doesn't matter for the comparison:** all results are plotted against the S:N measured
@@ -157,7 +169,8 @@ The IONOS adds noise at a fixed level, so the S:N a modem gets depends on how lo
 - **The 5-minute timer.** In peer-to-peer sessions with a VARA-type modem, Winlink Express
     disconnects after 5 minutes without new data, even mid-message. A small relay between station
     2's Winlink and its modem held that disconnect so long, slow sessions could finish, as ARDOP's
-    do.
+    do. Mercury's development build handles this itself (`absorb_idle_disconnect_s`), so for it the
+    relay only logged.
 - **Busy detection** was off wherever a modem allows it. Data2G has no switch, but its detector
     didn't block a sweep.
 
@@ -173,39 +186,43 @@ The IONOS adds noise at a fixed level, so the S:N a modem gets depends on how lo
 
 ### Net throughput
 
-![Net throughput against measured S:N, log scale](charts/interim-wgn/netlog-wgn.png)
+![Net throughput against measured S:N, log scale](charts/wgn/netlog-wgn.png)
 
 Solid lines are 50 KB runs and dashed lines are 5 KB runs. Each point is the median of its runs.
-The cliff steps are the points below about −4 dB.
+The cliff steps are the points below about −4 dB. Mercury is the development build 19947164 only.
 
-![Net throughput against measured S:N, linear scale](charts/interim-wgn/net-wgn.png)
+![Net throughput against measured S:N, linear scale](charts/wgn/net-wgn.png)
 
 ### Per-message rate
 
-![Per-message rate against measured S:N](charts/interim-wgn/rate-wgn.png)
+![Per-message rate against measured S:N](charts/wgn/rate-wgn.png)
 
 ### Time to connect
 
-![Connect time against measured S:N](charts/interim-wgn/connect-wgn.png)
+![Connect time against measured S:N](charts/wgn/connect-wgn.png)
 
 ### Side by side at similar S:N
 
 Net bit/s, with the measured S:N in brackets. The modems' own points don't fall at exactly the
 same S:N, so read across with care.
 
-| Conditions | Data2G | VARA HF | Aether HF | Mercury | ARDOP 1.0.2.9 |
+| Conditions | Data2G | VARA HF | Aether HF | Mercury dev 19947164 | ARDOP 1.0.2.9 |
 |---|---|---|---|---|---|
-| Best on this bench (50 KB) | 5,233 (29.4) | 3,341 (25.8) | 2,637 (28.8) | 1,621 (25.5) | 1,259 (21.9) |
+| Best on this bench (50 KB) | 5,233 (29.4) | 3,341 (25.8) | 2,637 (28.8) | 1,156 (24.4)¹, 1,331 (11.8) | 1,259 (21.9) |
 | About 20–21 dB (50 KB) | 4,973 (21.3) | | 2,485 (20.8) | | |
-| About 15–18 dB (50 KB) | 3,869 (17.5) | 2,803 (17.9) | 2,090 (16.3) | 834–949 (17.5–17.8) | 999 (15.4) |
-| About 11–14 dB (5 KB) | 1,916 (14.1) | 1,274 (13.4) | 1,018 (11.4) | 611 (12.6) | 499 (10.8) |
-| About 5–9 dB (5 KB) | 1,611 (9.2), 987 (5.3) | 961 (9.1), 582 (5.4) | 875 (6.4) | 606 (7.7) | 206 (6.7) |
-| About 1–3 dB (5 KB) | 675 (1.3) | 262 (1.8) | 375 (1.5), 154 (1.1) | 186 (1.0) | 143 (3.1) |
-| About −2 to −3.5 dB (5 KB) | 325 (−2.7) | 135 (−3.5) | 155 (−1.9) | 40 (−2.9) | 69 (−2.9) |
-| About −5 to −6.5 dB | 201 (−5.6) | 50 (−6.5) | 151 (−4.8) | | **nothing** (−6.0) |
-| About −7.5 to −9.5 dB | 88 (−7.4) | 20 (−9.4) | 60 (−8.0) | | |
+| About 15–18 dB (50 KB) | 3,869 (17.5) | 2,803 (17.9) | 2,090 (16.3) | 1,320 (16.4) | 999 (15.4) |
+| About 11–14 dB (5 KB) | 1,916 (14.1) | 1,274 (13.4) | 1,018 (11.4) | 885 (11.8) | 499 (10.8) |
+| About 5–9 dB (5 KB) | 1,611 (9.2), 987 (5.3) | 961 (9.1), 582 (5.4) | 875 (6.4) | 515 (4.8) | 206 (6.7) |
+| About 1–3 dB (5 KB) | 675 (1.3) | 262 (1.8) | 375 (1.5), 154 (1.1) | | 143 (3.1) |
+| About −1 to −3.5 dB (5 KB) | 325 (−2.7) | 135 (−3.5) | 155 (−1.9) | 185 (−1.0), 137 (−2.5) | 69 (−2.9) |
+| About −5 to −6.5 dB | 201 (−5.6) | 50 (−6.5) | 151 (−4.8) | 30 (−6.0)² | **nothing** (−6.0) |
+| About −7.5 to −9.5 dB | 88 (−7.4) | 20 (−9.4) | 60 (−8.0) | 30 (−9.0)² | |
 | About −11.5 dB | 39 (−11.5) | **nothing** (−12.4) | 20 (−11.3) | | |
 | About −14 dB | 15 (−13.9) | | **nothing** (−13.9) | | |
+
+¹ Includes the one session lost to the receiving Winlink's timer (0 of 10); the two complete runs
+gave 1,221 and 1,304. Mercury's speed doesn't rise above about 12 dB on this bench.
+² Time-limited: 3 of 10 messages in each 60-minute run.
 
 ### Robustness: how low each modem works
 
@@ -213,9 +230,9 @@ same S:N, so read across with care.
 - **Aether HF** delivered at −11.3 dB and nothing at −13.9 dB.
 - **VARA HF** delivered at −9.4 dB and nothing at −12.4 dB.
 - **ARDOP 1.0.2.9** delivered at about −3 dB and nothing at −6.0 dB.
-- **Mercury** wasn't stepped down: its testing ended before the cliff method was set up. It
-    delivered 4 of 10 at about −3 dB, and 3 of 10 at the out-of-range WGN −10 setting, where its
-    measured S:N (−9.9 dB) is uncertain.
+- **Mercury** (development build) still delivered at −9.0 dB, its sweep's lowest point, at a
+    steady 36–38 bit/s per message. It wasn't stepped down further, so its limit is lower than
+    that. (1.9.23 delivered 4 of 10 at about −3 dB.)
 
 At the bottom, every modem uses a slow, robust mode (FSK, or Aether's 16-FSK floor), and these
 modes put more average power into the channel than the fast modes at the same peak level. That
@@ -223,7 +240,7 @@ is one reason the measured S:N, not the IONOS setting, is used throughout.
 
 ### Equal peak power
 
-![Net throughput at equal peak power, log scale](charts/interim-wgn/peak-netlog-wgn.png)
+![Net throughput at equal peak power, log scale](charts/wgn/peak-netlog-wgn.png)
 
 A real transmitter is limited by its peaks, not its average, so a modem whose signal peaks high
 above its average must run at a lower average power on air. Here each point is moved left by
@@ -233,7 +250,7 @@ sound card:
 | Modem | Fast modes | Slow modes |
 |---|---|---|
 | VARA HF | about 11.7 dB | FSK about 3 dB |
-| Mercury | up to 11.2 dB | 6.4–7.7 dB lower down, 3 dB at the bottom |
+| Mercury dev 19947164 | 6.8 dB (6.3–7.2 in the middle modes) | 3.1 dB at the bottom (1.9.23: up to 11.2 dB) |
 | ARDOP 1.0.2.9 | PSK/16QAM about 10.4 dB | 4FSK 4 dB |
 | Aether HF | OFDM 10.2 dB (8.7 at mid S:N) | 16-FSK floor 3.3 dB |
 | Data2G | 9.3 dB at the top, 5.5–7.7 dB lower down | FSK 3 dB |
@@ -244,6 +261,8 @@ sound card:
     power (2,803 against 2,090 bit/s at about 9 dB).
 - **At the bottom, VARA's and Aether's constant-envelope FSK modes gain** and overlap Data2G's
     lower modes.
+- **Mercury's development build has the lowest PAPR of the five** (6.8 dB in its fast modes), so it
+    moves least in this view; it stays ahead of ARDOP and behind the first three in good conditions.
 - **No modem here was asked to work peak-limited.** How each would choose its speed on a real,
     peak-limited transmitter wasn't tested.
 
@@ -332,7 +351,50 @@ Aether holds each burst's peak level, so its OFDM modes run below its 16-FSK flo
 average power. That is why the WGN 2 and WGN −2 points sit at nearly the same measured S:N.
 Connect took 12 s every time.
 
-### Mercury 1.9.23
+### Mercury: development build 19947164 (re-test, 30 Nov – 1 Dec 2026)
+
+| Payload | IONOS WGN | Step | Measured S:N (dB) | Runs | Delivered | Net (bit/s) | Per message, median (bit/s) | Connect (s) | PAPR (dB) | Equal-peak S:N (dB) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 50KB | 40 | sweep | 24.4 | 3 | 20 of 21 | 1,156 | 1,469 | 8 | 6.8 | 20.6 |
+| 50KB | 22 | sweep | 16.4 | 3 | 30 of 30 | 1,320 | 1,474 | 8 | 6.8 | 12.5 |
+| 50KB | 17 | sweep | 11.8 | 3 | 30 of 30 | 1,331 | 1,474 | 8 | 6.8 | 8.0 |
+| 5KB | 17 | sweep | 11.8 | 3 | 30 of 30 | 885 | 1,204 | 8 | 6.8 | 8.0 |
+| 5KB | 12 | sweep | 4.8 | 3 | 30 of 30 | 515 | 633 | 8 | 7.2 | 0.6 |
+| 5KB | 7 | sweep | −1.0 | 3 | 30 of 30 | 185 | 205 | 8 | 6.4 | −4.4 |
+| 5KB | 2 | sweep | −2.5 | 3 | 30 of 30 | 137 | 149 | 8 | 6.3 | −5.8 |
+| 5KB | −2 | sweep | −6.0 | 3 | 9 of 9 | 30 | 36 | 8 | 3.1 | −6.2 |
+| 5KB | −5 | sweep | −9.0 | 3 | 9 of 9 | 30 | 38 | 69 | 3.1 | −9.1 |
+
+**What changed.** After the first round (below), Mercury's developers found the cause of the
+receiver freeze: a deadlock between two of its threads when a large batch of received data met a
+once-a-second status report. They fixed it in 1.9.25 (Rhizomatica/mercury #590). They also added a
+setting, `absorb_idle_disconnect_s`, that lets Mercury itself ride out Winlink Express's 5-minute
+peer-to-peer timer (#581), so the bench relay isn't needed. They asked for a re-test of their
+development branch, so this is `mercuryv2` at 19947164 (29 November), 57 commits past the 1.9.26
+release. Its Windows engine was built from source (MinGW), because the project publishes no Windows
+build of the branch. Builds after 1.9.26 don't connect to 1.9.26
+or older, so both stations ran it.
+
+**Results.**
+
+- **No freeze.** 31 long sessions in all: 6 in a freeze re-test at the settings where 1.9.23 froze
+    most (60 of 60 delivered), then 25 in the sweep (218 of 219). Every one of the 278 delivered
+    attachments was identical, and there was no corruption.
+- **Speed:** about 1,470 bit/s per 50 KB message and 1,330 bit/s net from 11.8 dB up. It doesn't
+    rise further; at 24.4 dB it is slightly slower than 1.9.23 was at 25.5 dB (1,621). In the
+    middle it is much faster than 1.9.23: 1,320 against 834–949 bit/s at 16–18 dB.
+- **Robustness:** it delivered every message down to −2.5 dB, and at −6.0 and −9.0 dB it connected
+    every time and moved data at a steady 36–38 bit/s (3 of 10 messages per hour). 1.9.23 managed
+    4 of 10 at −2.9 dB. Connecting took 8 s, or about 70 s at −9 dB.
+- **The one lost session** (WGN 40) wasn't a Mercury fault. The first message was slow, and after
+    5 minutes the receiving station's Winlink sent its timer disconnect too. The developers had
+    advised the setting for the sending station only; with it unset at the receiver, Mercury ended
+    the session after 149 s. The setting is now on at both stations.
+- **Level:** run at `tx_gain_db` −7.5 / −8.0, under the reference level (section 3). Its PAPR is
+    the lowest here (6.8 dB, 3.1 dB in its slowest mode), so on a peak-limited transmitter it would
+    lose the least.
+
+### Mercury 1.9.23 (first round, 13–17 Nov 2026)
 
 | Payload | IONOS WGN | Step | Measured S:N (dB) | Runs | Delivered | Net (bit/s) | Per message, median (bit/s) | Connect (s) | PAPR (dB) | Equal-peak S:N (dB) |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -349,9 +411,9 @@ Connect took 12 s every time.
 The receiving station's Mercury froze in 8 of 16 long sessions (ten 50 KB messages); a frozen
 session delivered 3.4 of its 10 messages on average. It never froze in short-message sessions.
 Because of this its 5 KB sweep was one run per setting, against three for the others. 1.9.24
-froze the same way. Its developers have merged fixes that aren't yet released, so Mercury will
-be re-tested on its next release. One corrupted message, caught by Winlink, at the bench's best
-S:N. The −5 and −2 points are partial deliveries.
+froze the same way. One corrupted message, caught by Winlink, at the bench's best S:N. The −5
+and −2 points are partial deliveries. These results are no longer in the charts; the development
+build above replaces them.
 
 ### ARDOP 1.0.2.9
 
@@ -383,26 +445,30 @@ delivered at −6.0 dB. Its busy detector had to be turned off: it blocked every
     filters.
 - **Each station hears itself** on a single half-duplex IONOS. All five modems here cope with
     that; ULTRA didn't.
-- **Run counts.** Three runs per setting, except Mercury's 5 KB sweep (one run). Cliff steps are
+- **Run counts.** Three runs per setting, except Mercury 1.9.23's 5 KB sweep (one run). Cliff steps are
     two runs each. Small differences between neighbouring points are within run-to-run spread.
 - **Different S:N points per modem.** Each modem's signal level differs, so its points fall at
     its own measured S:N. Comparisons between modems are made along the measured-S:N axis, not
     setting by setting. A by-setting comparison favours a modem whose signal arrives louder.
-- **Levels.** Equal average power where possible; VARA HF (5.4 dB under) and Aether HF (0.9 dB
-    under) are documented exceptions. The axis is measured S:N in every case.
+- **Levels.** Equal average power where possible; VARA HF (5.4 dB under), Aether HF (0.9 dB
+    under) and Mercury's development build (about 5–10 dB under) are documented exceptions. The axis is measured S:N in every case.
 - **Modem settings.** Defaults, except where the bench required otherwise. All changes are listed
     in section 2 and in the results log.
-- **Versions.** Each modem was tested on one pinned version. Newer versions may differ, and
-    Mercury in particular is expected to.
+- **Versions.** Each modem was tested on one pinned version; newer versions may differ. Mercury
+    was tested twice: 1.9.23 (first round) and a development build that is newer than any release.
+    Mercury's development pace is fast, so its next releases may differ again.
 - **The relay** held Winlink's 5-minute timer disconnect for VARA-type modems. Without it, long
-    messages at low S:N would fail in Winlink Express peer-to-peer sessions.
-- **Mercury's and ARDOP's limits** are approximate. They were not searched with the cliff method.
+    messages at low S:N would fail in Winlink Express peer-to-peer sessions. Mercury's development
+    build handled the timer itself instead, which is how a user would run it.
+- **Mercury's and ARDOP's limits** are approximate. They were not searched with the cliff method;
+    Mercury's development build was still delivering at its lowest point (−9.0 dB).
 
 ## 7. Data and reproducibility
 
 - **Per-run data** (run sheets, results per run and per message, measured S:N, crest factors) is
-    in [data/](../data/). The chart data is in
-    [charts/interim-wgn/points.csv](charts/interim-wgn/points.csv).
+    in [data/](../data/). The chart data is in [charts/wgn/points.csv](charts/wgn/points.csv)
+    (the interim report's, with Mercury 1.9.23, stays in
+    [charts/interim-wgn/points.csv](charts/interim-wgn/points.csv)).
 - **Raw logs:** Winlink session logs, modem logs, relay logs, S:N recordings and transmit crest
     logs are attached to the GitHub releases, latest
     [data-20261120](https://github.com/jjones9527/hf-modem-bench/releases/tag/data-20261120). They

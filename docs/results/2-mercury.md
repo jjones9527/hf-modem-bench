@@ -382,10 +382,14 @@ steady 36-38 bit/s: exactly 3 of 10 messages in every 60-min box.
   session down at 13:59:18 with 19,481 bytes unconfirmed. 0/10. Counted as a result (dnc).
 - **Level, per mode.** Received level on station 1's microphone (S:N plus the measured noise floor):
   high-speed OFDM (WGN 17-40) -27.8 to -28.5 dBFS, about 5 dB under the tone reference (-23.3 dBFS);
-  the robust low-S:N modes (WGN 12 down) -30.8 to -33.3 dBFS, about 7.5-10 dB under. From 1.9.25 each mode is
-  clipped to its own crest factor, so at one `tx_gain_db` the fast modes run hot (they set the IONOS limit:
-  1,400+ mV p-p at -0.5 / -1.0) and the robust ones cool (under 500 mV p-p at WGN -5 at -7.5 / -8.0). The
-  results stand on the measured-S:N axis, but the robust modes ran well below the reference.
+  the robust low-S:N modes (WGN 12 down) -30.8 to -33.3 dBFS, about 7.5-10 dB under. Digitally (station 2's
+  transmit log, `crest.csv`) it is the other way round: the fast modes leave the sound card at -16.5 dBFS mean
+  (PAPR 6.8 dB at 0.01 %), WGN 12 and 7 at -17.1 to -17.2 (6.4-7.2 dB), WGN 2 at -14.4 (6.3 dB), and the
+  constant-envelope floor at WGN -2 and -5 at -13.6 dBFS (PAPR 3.1 dB). So the robust modes leave 3 dB hotter
+  and arrive 3-5 dB weaker: the loss is in the analog path, not in Mercury (not yet explained; station 2's
+  Sabrent has a known 8 dB high-frequency roll-off, which would matter if those modes sit high in the band).
+  The level limit came from the IONOS meter in the connect and fast phases (1,400+ mV p-p at -0.5 / -1.0);
+  at -7.5 / -8.0 it stays under 500 mV p-p at WGN -5. Results stand on the measured-S:N axis.
 - The older 1.9.23 5 KB S:N figures (above, `mercury_snr.py`) are not on the same footing (17.4 dB at WGN 17,
   17.5 at WGN 22), so this sweep is not compared with them point by point.
 - Runner fix during the sweep: a UI Automation timeout while queueing a run (0x80131505, three times in two
