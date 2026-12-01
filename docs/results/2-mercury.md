@@ -347,3 +347,47 @@ recording (`scripts/txlog_snr.py`, listen-20261130-1332-1..5):
 - One start stopped before run 1 with a Winlink UI-automation timeout (0x80131505; both windows
   idle and responsive afterwards); restarted at 13:35. Station 2's Winlink currently runs as
   VA3ZTF (from the VARA work), so these sessions were VA3ZTF -> VA3ZTF.
+
+### sweep-mercuryv2: WGN sweep of the development build 19947164 (30 Nov 19:53 - 1 Dec 15:34 UTC)
+
+Same settings, order seeds and time box as every other modem; one-way station 2 -> 1; Mercury's own
+timer-DISCONNECT absorb on station 2 (240 s), relay logging only (**label: not the relay hold the other
+VARA-protocol modems ran with**); `tx_gain_db` -7.5 / -8.0. Level check `lvl-mercuryv2` at WGN -5 first:
+IONOS Lvl peaks under 500 mV p-p (operator). Measured data S:N per run (`scripts/txlog_snr.py`, transmit log
+txcrest-20261130-1307, recordings listen-20261130-1953-1..7, listen-20261201-0756-1 and -0957-1..3). Three runs
+per setting; net bit/s per run, per-message median rate in brackets.
+
+| WGN | Payload | Measured S:N | Delivered | Net bit/s (per message) |
+|---|---|---|---|---|
+| 40 | 50 KB | 24.4 / 24.4 / 24.5 dB | 10, **0 (dnc)**, 10 | 1,221 (1,364) / 0 / 1,304 (1,479) |
+| 22 | 50 KB | 16.4 / 16.4 / 16.4 | 10, 10, 10 | 1,320 / 1,333 / 1,308 (1,473-1,474) |
+| 17 | 50 KB | 11.8 / 11.8 / 11.8 | 10, 10, 10 | 1,329 / 1,332 / 1,333 (1,474) |
+| 17 | 5 KB | 11.8 / 11.8 / 11.8 | 10, 10, 10 | 878 / 883 / 894 (1,203-1,205) |
+| 12 | 5 KB | 4.8 / 4.8 / 4.8 | 10, 10, 10 | 511 / 513 / 520 (628-633) |
+| 7 | 5 KB | -1.0 / -1.1 / -1.0 | 10, 10, 10 | 183 / 186 / 187 (202-205) |
+| 2 | 5 KB | -2.5 / -2.5 / -2.5 | 10, 10, 10 | 133 / 142 / 135 (144-153) |
+| -2 | 5 KB | -6.0 / -6.1 / -6.0 | 3, 3, 3 (time box) | 30 (36-38) |
+| -5 | 5 KB | -8.8 / -9.0 / -9.0 | 3, 3, 3 (time box) | 30 (38) |
+
+**218 of 219 delivered, 218 of 218 attachments identical; no receiver freeze in 25 sessions.** Runs at a
+setting agree within a few percent. The top rate (about 1,474 bit/s per 50 KB message) is reached by 11.8 dB
+and does not rise to 24.4 dB. At -6 and -9 dB Mercury links (8 s, or about 70 s at -9 dB) and moves data at a
+steady 36-38 bit/s: exactly 3 of 10 messages in every 60-min box.
+
+- **The one failure (50k-0007, WGN 40, 13:51 UTC): the receiving station's Winlink timer.** The first message
+  was slow (connect at a low rung, "NAV headers below 0 dB"; 32 KB sent in 8 min). At 5 min both Winlinks sent
+  their P2P timer DISCONNECT. Station 2 (sender) absorbed it ("no host data for 299 s, 30981 bytes still to
+  deliver"). Station 1 (receiver) has no `absorb_idle_disconnect_s`, as the developers advised setting it on
+  the sender only: Mercury deferred the DISCONNECT ("deferred until delivered, up to 149 s"), then tore the
+  session down at 13:59:18 with 19,481 bytes unconfirmed. 0/10. Counted as a result (dnc).
+- **Level, per mode.** Received level on station 1's microphone (S:N plus the measured noise floor):
+  high-speed OFDM (WGN 17-40) -27.8 to -28.5 dBFS, about 5 dB under the tone reference (-23.3 dBFS);
+  the robust low-S:N modes (WGN 12 down) -30.8 to -33.3 dBFS, about 7.5-10 dB under. From 1.9.25 each mode is
+  clipped to its own crest factor, so at one `tx_gain_db` the fast modes run hot (they set the IONOS limit:
+  1,400+ mV p-p at -0.5 / -1.0) and the robust ones cool (under 500 mV p-p at WGN -5 at -7.5 / -8.0). The
+  results stand on the measured-S:N axis, but the robust modes ran well below the reference.
+- The older 1.9.23 5 KB S:N figures (above, `mercury_snr.py`) are not on the same footing (17.4 dB at WGN 17,
+  17.5 at WGN 22), so this sweep is not compared with them point by point.
+- Runner fix during the sweep: a UI Automation timeout while queueing a run (0x80131505, three times in two
+  days) now retries up to 3 times (commit 5c18d32); the 50 KB set stopped once on it before the fix and was
+  resumed at run 2.
