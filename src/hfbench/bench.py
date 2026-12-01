@@ -21,7 +21,7 @@ import os
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Callable
+from typing import Callable, ClassVar
 
 from . import logparse as lp
 from . import manifest as mf
@@ -71,6 +71,8 @@ class BenchRunner:
     say: Callable[[str], None] = print
     poll_s: float = 2.0
     recover: bool = False                             # after a dnc: automation.recover(), then go on
+    PREPARE_ATTEMPTS: ClassVar[int] = 3              # UI errors while queueing a run are retried
+    PREPARE_RETRY_S: ClassVar[float] = 30.0
     _used: set = field(default_factory=set)
 
     @property
@@ -116,11 +118,22 @@ class BenchRunner:
 
         mids: list[str] = []
         if self.automation is not None and not resumed:
-            try:
-                mids = self.automation.prepare(row)["mids"]
-            except Exception as e:
-                self.say(f"*** Automation could not prepare {rid}: {e}\n*** Stopping; fix and rerun.")
-                return None
+            # prepare() is resumable (this run's messages already queued are kept), so a UI
+            # Automation error (e.g. COMError 0x80131505, a UIA timeout on a busy Winlink window,
+            # seen 30 Nov-1 Dec 2026) is retried; an AutomationError (a real bench problem) is not.
+            for attempt in range(1, self.PREPARE_ATTEMPTS + 1):
+                try:
+                    mids = self.automation.prepare(row)["mids"]
+                    break
+                except AutomationError as e:
+                    self.say(f"*** Automation could not prepare {rid}: {e}\n*** Stopping; fix and rerun.")
+                    return None
+                except Exception as e:
+                    if attempt == self.PREPARE_ATTEMPTS:
+                        self.say(f"*** Automation could not prepare {rid}: {e}\n*** Stopping; fix and rerun.")
+                        return None
+                    self.say(f"  (prepare attempt {attempt} failed: {e}; retrying in {self.PREPARE_RETRY_S} s)")
+                    self.sleep(self.PREPARE_RETRY_S)
             if len(mids) != expected:
                 self.say(f"Note: run sheet expects {expected} messages, queued {len(mids)}; using {len(mids)}.")
             expected = len(mids)

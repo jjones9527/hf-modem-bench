@@ -9,7 +9,7 @@ import pytest
 from hfbench import logparse as lp
 from hfbench import manifest as mf
 from hfbench import matrix as mx
-from hfbench.bench import BenchRunner, latest_winlink_logs
+from hfbench.bench import AutomationError, BenchRunner, latest_winlink_logs
 from hfbench.ionos import Ionos, IonosError, split_commands
 
 FX = Path(__file__).parent / "fixtures"
@@ -209,12 +209,54 @@ def test_runner_stops_when_prepare_fails(tmp_path):
 
     class Bad(FakeAutomation):
         def prepare(self, row):
-            raise RuntimeError("station 1 Outbox has 1 message(s)")
+            self.calls.append(("prepare", row["run_id"]))
+            raise AutomationError("station 1 Outbox has 1 message(s)")
     rp = Replay(FX / "winlink_ardop_p2p_20261110.log", T(17, 49))
-    r = BenchRunner(d, rp.sessions, automation=Bad([]), clock=rp.clock, sleep=rp.sleep,
+    bad = Bad([])
+    r = BenchRunner(d, rp.sessions, automation=bad, clock=rp.clock, sleep=rp.sleep,
                     say=rp.said.append, poll_s=10).run_one(rows[0])
     assert r is None and any("Outbox has 1" in s for s in rp.said)
+    assert len(bad.calls) == 1                             # a real bench problem is not retried
     assert mf.read_events(d / "events.jsonl") == []      # nothing recorded
+
+
+def test_runner_retries_prepare_after_ui_error(tmp_path):
+    """A UI Automation error while queueing (COMError 0x80131505, 30 Nov 2026) is retried."""
+    d, rows = _campaign(tmp_path, abort_minutes=60, payload_messages=10)
+
+    class Flaky(FakeAutomation):
+        fails = 2
+
+        def prepare(self, row):
+            if self.fails:
+                self.fails -= 1
+                self.calls.append(("prepare-failed",))
+                raise OSError(-2146233083, None, (None, None, None, 0, None))
+            return super().prepare(row)
+    rp = Replay(FX / "winlink_ardop_p2p_20261110.log", T(17, 49))
+    fa = Flaky(SESSION6_MIDS)
+    runner = BenchRunner(d, rp.sessions, automation=fa, clock=rp.clock, sleep=rp.sleep,
+                         say=rp.said.append, poll_s=10)
+    runner.PREPARE_RETRY_S = 0        # the replayed log's session must start after the run is armed
+    r = runner.run_one(rows[0])
+    assert fa.calls[:3] == [("prepare-failed",), ("prepare-failed",), ("prepare", rows[0]["run_id"])]
+    assert r.outcome == "completed"
+    assert sum("retrying" in s for s in rp.said) == 2
+
+
+def test_runner_stops_after_repeated_ui_errors(tmp_path):
+    d, rows = _campaign(tmp_path)
+
+    class Dead(FakeAutomation):
+        def prepare(self, row):
+            self.calls.append(("prepare-failed",))
+            raise OSError("UIA timeout")
+    rp = Replay(FX / "winlink_ardop_p2p_20261110.log", T(17, 49))
+    dead = Dead([])
+    r = BenchRunner(d, rp.sessions, automation=dead, clock=rp.clock, sleep=rp.sleep,
+                    say=rp.said.append, poll_s=10).run_one(rows[0])
+    assert r is None and len(dead.calls) == BenchRunner.PREPARE_ATTEMPTS
+    assert mf.read_events(d / "events.jsonl") == []
 
 
 class FakeUI:
