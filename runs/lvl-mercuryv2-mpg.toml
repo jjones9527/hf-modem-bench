@@ -1,0 +1,31 @@
+# Level check before Mercury fading on MPG: S:N 0 (the riskiest: fading peaks largest at low S:N), operator watching the
+# IONOS Lvl (limit 1,200 mV p-p). 3 x Text_5KB, 30-min time box, otherwise as fade-mercuryv2-mpg-5k.
+[campaign]
+name = "lvl-mercuryv2-mpg"
+stage = "smoke"
+replicates = 1
+profiles = ["MPG"]
+snr_db = [0]
+order = "blocked-random"
+order_seed = 61
+abort_minutes = 90
+abort_retries = 3
+time_box_minutes = 30
+
+[ionos]
+bandwidth_hz = 3000
+multipaths = 2
+
+[payload]
+file = "Text_5KB"
+bytes = 5120
+sha256 = "85741279e9a689624407e58e599340c048a72fdd56c9695345c6a1ac827384d4"
+messages = 3
+
+[[modems]]
+name = "Mercury"
+version = "mercuryv2-19947164"
+bandwidth_hz = 2750
+
+[[impairments]]
+name = "none"

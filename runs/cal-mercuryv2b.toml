@@ -1,0 +1,35 @@
+# Second try (30 Nov 12:5x UTC): the first, at tx_gain_db -0.5 / -1.0, put the IONOS Lvl over 1,400 mV p-p in the connect
+# phase (operator) and was stopped; now -7.5 / -8.0.
+# Mercury development build, mercuryv2 head 19947164 (29 Nov 2026), the build the developers asked us to test (PR #581,
+# 18 Nov: "the branch head at that point"). Engine only (mercury-19947164.exe, MinGW cross-build here, sha256 8c325f4e...),
+# both stations: builds after 1.9.26 refuse 1.9.26 and older. Station 2 (sender) has [tnc] absorb_idle_disconnect_s = 240;
+# the relay only logs (Winlink timer DISCONNECTs reach Mercury). tx_gain_db -0.5 / -1.0 (1.9.25 peaks 4 dB higher).
+# Drive-level check: WGN 40, 3 x Text_50KB one-way 2 -> 1, S:N recorder running, operator watching the IONOS Lvl.
+[campaign]
+name = "cal-mercuryv2b"
+stage = "smoke"
+replicates = 1
+profiles = ["WGN"]
+snr_db = [40]
+order = "sequential"
+abort_minutes = 40
+abort_retries = 3
+time_box_minutes = 30
+
+[ionos]
+bandwidth_hz = 3000
+multipaths = 2
+
+[payload]
+file = "Text_50KB"
+bytes = 51200
+sha256 = "3ec10a0b30de0039bb0b949d7e160a5d4625c03ba2f245a60785d3973e0279f9"
+messages = 3
+
+[[modems]]
+name = "Mercury"
+version = "mercuryv2-19947164"
+bandwidth_hz = 2750
+
+[[impairments]]
+name = "none"

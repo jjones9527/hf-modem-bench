@@ -1,0 +1,33 @@
+# Mercury development build mercuryv2 19947164: receiver-freeze re-test (Rhizomatica/mercury#579, fixed by #590, follow-up #606)
+# together with the Winlink timer-DISCONNECT absorb (#581) as the developers asked: absorb_idle_disconnect_s = 240 on
+# station 2 (sender), relay logging only. Same design as retest-mercury-1924: 10 x Text_50KB one-way 2 -> 1, 60-min time
+# box, WGN 22 and 40, 3 sessions each. A freeze is dnc and not retried; stop at the first freeze and report it with the log.
+[campaign]
+name = "retest-mercuryv2"
+stage = "retest"
+replicates = 3
+profiles = ["WGN"]
+snr_db = [22, 40]
+order = "blocked-random"
+order_seed = 22
+abort_minutes = 90
+abort_retries = 3
+time_box_minutes = 60
+
+[ionos]
+bandwidth_hz = 3000
+multipaths = 2
+
+[payload]
+file = "Text_50KB"
+bytes = 51200
+sha256 = "3ec10a0b30de0039bb0b949d7e160a5d4625c03ba2f245a60785d3973e0279f9"
+messages = 10
+
+[[modems]]
+name = "Mercury"
+version = "mercuryv2-19947164"
+bandwidth_hz = 2750
+
+[[impairments]]
+name = "none"
