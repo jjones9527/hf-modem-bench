@@ -33,7 +33,10 @@ from pathlib import Path
 
 from . import logparse as lp
 
-SLACK = timedelta(seconds=30)
+# A session connects a little before the runner logs the run's start. 30 s was too tight: fade-mercuryv2-mpg-5k-0006
+# (2 Dec 2026) had station 2 connect 45 s early, so its 10 delivered messages read as not_reached. Runs are at least
+# 2 min apart, so 90 s cannot pull in a neighbouring run's session.
+SLACK = timedelta(seconds=90)
 CORRUPT_MARKERS = ("checksum error", "unable to decompress", "failed to assemble",
                    "not correct format")   # B2F block framing rejected the data
 

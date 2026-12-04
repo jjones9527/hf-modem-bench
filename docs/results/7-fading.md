@@ -160,3 +160,74 @@ about 1,000-1,100 mV p-p at S:N 0, under the 1,200 limit): `fade-data2g-mpm-5k` 
   other, so the 2.1-3.0 x lead holds on the measured axis. At the 0 dB setting VARA measured 1.6-2.6 dB and
   Data2G -0.7-0.5 dB, so the by-setting ratio (about 2.5-2.7 x) understates Data2G's lead there: Data2G
   delivered 2.1-2.8 x VARA's net with about 2 dB less S:N.
+
+### Mercury development build (19947164) on fading channels, MPG, MPP and MPM (1-4 Dec 2026)
+
+**Set-up.** The mercuryv2 branch head (build 19947164, `mercury-19947164.exe`, engine only) at both stations,
+`tx_gain_db` -7.5 (station 1) / -8.0 (station 2), `absorb_idle_disconnect_s` 240 at both stations (the
+second since 1 Dec 18:52 UTC), relay logging only (the relay does not hold the Winlink timer for this
+campaign, so a dnc from that timer is possible and is not a modem result). One-way, station 2 -> 1. Same
+sweep as the other modems (N5TW: MPG, MPM, MPP, 2 paths; 50 KB at IONOS 30-20, 5 KB at 15-0; 2 runs per
+setting, same seeds and order) with a **60-minute time box** per run, 10 messages queued. The IONOS channel is knob-set;
+the operator turned it at each change and a tone check came before each group (MPP:40 spread 16.2 dB,
+1.58 median crossings/s on 2 Dec; MPM:40 spread 15.3 dB, 0.63/s on 3 Dec; MPG: the check was taken before the group, but its figures were not
+available when this entry was written). Level checks at S:N 0, one campaign each with the
+operator watching the IONOS meter, 30-minute time box: `lvl-mercuryv2-mpg-b` (peaks under 500 mV p-p),
+`lvl-mercuryv2-mpp` (under 1,000), `lvl-mercuryv2-mpm` (under 500); MPP and MPM delivered 2 of 10 messages
+in the box (queued 10, not 3). Levels were left at -7.5 / -8.0 for all three channels.
+
+Campaigns (UTC): `fade-mercuryv2-mpg-50k` 1 Dec 20:05 to 2 Dec 02:33, `-mpg-5k` 2 Dec 02:38-08:43,
+`-mpp-50k` 2 Dec 12:08-18:33, `-mpp-5k` 2 Dec 18:37 to 3 Dec 00:33, `-mpm-50k` 3 Dec 16:57-23:25, `-mpm-5k`
+3 Dec 23:29 to 4 Dec 05:39. Measured data S:N per run (`scripts/txlog_snr.py` with
+`txcrest-20261130-1307` and the `listen-*.json` recordings) and net bit/s (per-message median transfer
+rate in brackets), run 1 / run 2 at each setting:
+
+| IONOS S:N | Payload | MPG measured S:N | MPG net bit/s | MPP measured S:N | MPP net bit/s | MPM measured S:N | MPM net bit/s |
+|---|---|---|---|---|---|---|---|
+| 30 | 50 KB | 22.5 / 22.7 dB | 838 (986) / 838 (897) | 22.6 / 22.4 | 744 (874) / 744 (801) | 22.7 / 22.6 | 745 (894) / 701 (858) |
+| 25 | 50 KB | 19.1 / 19.1 | 838 (929) / 745 (877) | 19.5 / 19.4 | 652 (770) / 745 (772) | 19.5 / 19.5 | 744 (824) / 745 (816) |
+| 20 | 50 KB | 14.6 / 15.0 | 745 (853) / 701 (860) | 13.6 / 15.3 | 558 (610) / 558 (646) | 15.1 / 15.2 | 561 (678) / 652 (765) |
+| 15 | 5 KB | 8.1 / 7.7 | 401 (519) / 374 (527) | 8.6 / 8.3 | 436 (570) / 304 (457) | 8.7 / 8.7 | 388 (420) / 334 (400) |
+| 10 | 5 KB | 3.1 / 3.7 | 164 (193) / 201 (229) | 3.1 / 3.5 | 152 (164) / 182 (210) | 3.2 / 3.0 | 174 (182) / 144 (158) |
+| 5 | 5 KB | 0.4 / -0.5 | 118 (124) / 90 (105) | 1.1 / 1.2 | 123 (148) / 132 (150) | 0.3 / 0.9 | 108 (136) / 121 (150) |
+| 0 | 5 KB | -2.4 / -2.9 | 47 (57) / 38 (61) | -2.0 / -2.2 | 56 (68) / 56 (67) | -2.3 / -2.8 * | 56 (64) / 38 (53) |
+
+\* `fade-mercuryv2-mpm-5k-0008`: the recorder's last file was still open when this was measured, so the
+run's last 12 of 64 minutes and its after-run gap are not recorded. S:N is from the recorded 52 minutes
+(121 bursts) with the noise taken from run 0005 at the same setting (-27.0 dBFS, as at every other 0 dB run). Archived `snr.csv` for that campaign therefore has no row for run 0008.
+
+**Delivered, per message reached (all attachments identical, receiver-side check):** MPG 50 KB 51/52,
+5 KB 68/68; MPP 43/43 and 72/72; MPM 45/45 and 70/70; **349 of 350 reached messages delivered, none corrupted**.
+Connect 7-8 s on nearly every run (30 s on `mpp-5k-0003` and `mpm-5k-0005`).
+
+**The 50 KB runs are time-box limited, so net bit/s is the figure, not completion.** Of the 18 50 KB runs
+17 ended `timeboxed` (6 to 9 of the 10 messages delivered; MPG 8-9, MPP 6-8, MPM 6-8) and one `dnc` (below).
+Net bit/s there is delivered bytes over the session, so it steps by about 93 bit/s per message
+(one more or fewer message in the 60 minutes); read differences of one message as noise. Among the 5 KB
+runs, all six at S:N 0 ended timeboxed with 4-6 of 10 (MPG 5 and 4, MPP 6 and 6, MPM 6 and 4), as did
+MPG at S:N 5 run 2 (9 of 10); every other 5 KB run completed all 10.
+
+- **Measured S:N sits below the IONOS setting by 5-8 dB from 10 to 30 dB, and 2-5 dB at 5 and 0**, and the
+  three channels agree within about 1 dB at each setting (except MPP 50 KB at 20, 13.6 and 15.3). This is
+  the lower drive of `tx_gain_db` -7.5 / -8.0 (see the level decision of 30 Nov); measured S:N is the axis.
+- **Speed in this sweep runs from about 840 bit/s at 22.5 dB (MPG, 50 KB) to about 40-56 bit/s at -2 to -3 dB.**
+  MPG is the fastest at 22-23 dB (838 against 744-745 on MPP and MPM) and at 19 dB; at 15 dB measured
+  (setting 20) MPG, MPP and MPM are within a message or two of each other (560-745). At 5 KB the three channels are
+  close at 15, 10 and 0 dB (in no consistent order); at 5 dB MPG is lower (118 and 90 against 108-132). Each figure is one pair of runs.
+- For scale only: Data2G on the same channels measured 4.2-4.4 kbit/s at 23-24 dB (above).
+
+**Incidents.**
+- **False freeze alert and dnc, `fade-mercuryv2-mpg-50k-0005`** (2 Dec 00:24-01:28 UTC): the first freeze
+  watcher wrongly stopped the runner during the run's time-box wrap-up at 01:28 UTC. It was a false alarm;
+  the runner resumed it and recorded `dnc` (8 of 9 reached, not `timeboxed`). The run is kept as the
+  campaign's final attempt (701 bit/s; it is the only dnc in the group, and the other S:N 20 run gave 745).
+- **Parser fix.** `fade-mercuryv2-mpg-5k-0006` had station 2 connect 45 s before the logged start, so its
+  10 delivered messages read as `not_reached`. `SLACK` in `src/hfbench/results.py` was widened from 30 to
+  90 s (runs are at least 2 minutes apart); all six campaigns were re-parsed with `--verify`.
+- **Receiver-side rate outliers (not explained).** Four 5 KB messages show a receive-side rate far above
+  the others: `mpm-5k-0004` C09HOLMP67YF 12,043 bit/s (3 s), `mpp-5k-0004` N5MAJZG2ZLJJ 9,042 (4 s),
+  `mpp-5k-0007` 58F7APM0H86I 9,050 (4 s) and `mpg-5k-0002` 43UMK8HTDV1Q 4,020 (9 s). Each is a roughly 4.5 KB
+  message whose Winlink receive window is 3-9 s, while the same messages' transfer rates over
+  the air (from the sender's log) are 162-532 bit/s. They do not enter the table: net bit/s is bytes over session, and the
+  brackets use the transfer rate, not the receive window.
+- `mpm-50k-0004` ran 3,848 s (the time box is 3,600 s) and `mpg-5k-0005`/`-0008`, `mpp-5k-0005`/`-0008` and `mpm-5k-0005`/`-0008` 3,842-3,850 s: the box ends after the message in progress.

@@ -36,7 +36,8 @@ Documents:
 | ARDOP 1.0.3.3 development build | 50 KB sweep only; newer build to come |
 | ULTRA 0.6.2 | paused (secup/ProjectUltra#38) |
 | Modem73, Quicksilver | not tested (no Winlink ARQ interface; not ready) |
-| Fading channels (CCIR), then other multipath | next ([test-plan.md](docs/test-plan.md)) |
+| Fading channels (CCIR; MPG, MPM, MPP): VARA HF, Data2G, Mercury dev build 19947164 | ✅ done 21 Nov - 4 Dec ([results](docs/results/7-fading.md)); ARDOP and Aether HF still to run, VARA HF MPP 5 KB runs 0005-0008 to re-run |
+| Other multipath | next ([test-plan.md](docs/test-plan.md)) |
 | Mercury re-test | on its next release |
 
 ## Install

@@ -1,0 +1,34 @@
+# Stage 7 (fading, N5TW sweep plus MPM): Mercury development build mercuryv2 19947164 (engine mercury-19947164.exe at
+# both stations, as its WGN sweep), tx_gain_db -7.5 / -8.0 (kept from the WGN sweep), absorb_idle_disconnect_s = 240 at
+# BOTH stations (from 1 Dec), relay logging only. One-way station 2 -> station 1. IONOS MPP, 2 paths, 3 kHz.
+# THE CHANNEL IS SET WITH THE IONOS KNOB (over USB firmware 2.03 sets only the display and S:N). Same seeds and order as
+# VARA HF and Data2G. 50 KB at 30-20, 5 KB at 15-0, 2 runs each, 60-min time box. Measured S:N is the axis.
+[campaign]
+name = "fade-mercuryv2-mpp-50k"
+stage = "fading"
+replicates = 2
+profiles = ["MPP"]
+snr_db = [30, 25, 20]
+order = "blocked-random"
+order_seed = 60
+abort_minutes = 90
+abort_retries = 3
+time_box_minutes = 60
+
+[ionos]
+bandwidth_hz = 3000
+multipaths = 2
+
+[payload]
+file = "Text_50KB"
+bytes = 51200
+sha256 = "3ec10a0b30de0039bb0b949d7e160a5d4625c03ba2f245a60785d3973e0279f9"
+messages = 10
+
+[[modems]]
+name = "Mercury"
+version = "mercuryv2-19947164"
+bandwidth_hz = 2750
+
+[[impairments]]
+name = "none"
