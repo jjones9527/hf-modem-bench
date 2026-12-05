@@ -170,8 +170,8 @@ campaign, so a dnc from that timer is possible and is not a modem result). One-w
 sweep as the other modems (N5TW: MPG, MPM, MPP, 2 paths; 50 KB at IONOS 30-20, 5 KB at 15-0; 2 runs per
 setting, same seeds and order) with a **60-minute time box** per run, 10 messages queued. The IONOS channel is knob-set;
 the operator turned it at each change and a tone check came before each group (MPP:40 spread 16.2 dB,
-1.58 median crossings/s on 2 Dec; MPM:40 spread 15.3 dB, 0.63/s on 3 Dec; MPG: the check was taken before the group, but its figures were not
-available when this entry was written). Level checks at S:N 0, one campaign each with the
+1.58 median crossings/s on 2 Dec; MPM:40 spread 15.3 dB, 0.63/s on 3 Dec; MPG, 1 Dec 19:20 UTC: spread 8.0 dB with 0.63 crossings/s the first time, then 8.4 dB with 0.16/s and
+12.4 dB with 0.05/s in the two steps of the second check; each step is one 20 s measurement of a slow fade). Level checks at S:N 0, one campaign each with the
 operator watching the IONOS meter, 30-minute time box: `lvl-mercuryv2-mpg-b` (peaks under 500 mV p-p),
 `lvl-mercuryv2-mpp` (under 1,000), `lvl-mercuryv2-mpm` (under 500); MPP and MPM delivered 2 of 10 messages
 in the box (queued 10, not 3). Levels were left at -7.5 / -8.0 for all three channels.
@@ -231,3 +231,70 @@ MPG at S:N 5 run 2 (9 of 10); every other 5 KB run completed all 10.
   the air (from the sender's log) are 162-532 bit/s. They do not enter the table: net bit/s is bytes over session, and the
   brackets use the transfer rate, not the receive window.
 - `mpm-50k-0004` ran 3,848 s (the time box is 3,600 s) and `mpg-5k-0005`/`-0008`, `mpp-5k-0005`/`-0008` and `mpm-5k-0005`/`-0008` 3,842-3,850 s: the box ends after the message in progress.
+
+### Comparison with N5TW's 2020 IONOS study, VARA HF and PACTOR 4 (4 Dec 2026)
+
+Sources: N5TW, *A comparison of Winlink digital mode performance… Take Three* (2 Nov 2020), and the
+earlier *Take Two* (5 Jul 2020). Take Two's results are superseded: Take Three says the simulator was
+revised again and PACTOR 4 "improved significantly" (VARA on MPG at 20 dB is about 3.4 kbit/s in Take Two
+and 1.6 in Take Three). Neither paper has a table. Every N5TW figure below was read off a chart, so
+treat it as ±10 %, converted at 1 byte/min = 0.133 bit/s. I did not see the QEX article (2022).
+
+**Method, side by side**
+
+| | N5TW (2020) | This bench |
+|---|---|---|
+| Setup | Two Winlink Express P2P sessions through one IONOS, audio only, 3 kHz | Same |
+| Hardware | SCS DR-7800 TNCs (PACTOR), two Masters DRA-30 sound cards, isolation transformers | Windows bench machine, two sound devices |
+| S:N axis | IONOS setting; no measured S:N | Measured S:N of each modem's own data frames; IONOS setting shown too |
+| Levels | About 450 mV p-p per mode from the IONOS loop test, Windows and modem levels in the "green zones", set on low-S:N multipath; IONOS in/out gain left at 2 V | Equal average power at the IONOS reference (D5); Lvl never red (1,200 mV p-p); exceptions recorded |
+| Payload | 120 KB for fast VARA and PACTOR, 32 KB for slower cases, 4-10 KB for ARDOP and WINMOR | 50 KB at IONOS 30-20, 5 KB at 15-0 (fading); 50 KB then 5 KB on WGN |
+| Runs per point | Apparently one (not stated) | 3 on WGN, 2 on fading |
+| Metric | Net bytes/min after FEC, repeats and mode shifts | Net bit/s: message bytes × 8 over the whole session, connect to disconnect |
+| Channels | WGN, MPG, MPP, all 2-path; 30 to 0 dB in 5 dB steps (Take Two went 20 to −5) | WGN; MPG, MPM, MPP 2-path, same steps |
+| Fading check | None described | `ionos_fadetest.py` before each group (the knob selects the channel) |
+| Low-S:N repeats | ARDOP and WINMOR "often required multiple runs" on MPP | Time box and re-queue, recorded |
+
+**VARA HF.** N5TW at the IONOS setting against ours (net bit/s, mean of two runs on fading). N5TW's WGN
+curve is interpolated to our settings, which were 22, 17, 12, 7 and 2 dB.
+
+| IONOS setting | WGN: N5TW | WGN: ours | MPG: N5TW | MPG: ours | MPP: N5TW | MPP: ours |
+|---|---|---|---|---|---|---|
+| 30 | 6.2 kbit/s | not run | 3.9 | 1.8 (measured 23.4 dB) | 2.4 | 1.4 (24.6 dB) |
+| 25 | 5.0 | not run | 2.6 | 1.6 (20.5 dB) | 2.4 | 1.35 (21.5 dB) |
+| 20 (WGN: 22) | 3.1 (3.9 at 22) | 2.8 (17.9 dB) | 1.6 | 1.4 | 1.45 | 1.26 |
+| 15 (WGN: 17) | 1.5 (2.2 at 17) | 1.9 (50 KB) or 1.3 (5 KB) (13.4 dB) | 0.87 | 0.80 | 0.96 | 0.77 |
+| 10 (WGN: 12) | 0.73 (1.05 at 12) | 0.96 (9.1 dB) | 0.41 | 0.48 | 0.49 | 0.58 |
+| 5 (WGN: 7) | 0.31 (0.48 at 7) | 0.58 (5.4 dB) | 0.21 | 0.21 | 0.20 | 0.23 |
+
+- **Agreement at the low and middle end.** On MPG and MPP from 20 dB down, ours is within about 20 % of
+  N5TW's (87-92 % at 20 and 15 dB, 100-118 % at 10 and 5 dB). On WGN from setting 17 down it is
+  within about 20 % as well. At 5 dB on MPG and MPP the two agree at 0.2 kbit/s.
+- **Gap at the top.** At IONOS 25-30 dB ours is lower: MPG 47 % of N5TW's at 30 and 63 % at 25, MPP 57-58 %,
+  and WGN 72 % at setting 22. Not diagnosed. Candidates, in the order I would check them:
+  1. *Payload size.* Ours at WGN setting 17 is 1,898 bit/s on 50 KB and 1,274 on 5 KB at the same measured S:N, so
+     size matters by 50 %; N5TW's 120 KB would give VARA's fast modes still longer to run.
+  2. *VARA version.* Theirs was 2020's; ours is 4.9.1.
+  3. *Level and PAPR.* Our VARA ran at ALC drive −3 (5.4 dB under equal power), and its measured S:N is 5-7 dB under the
+     setting at 25-30 dB, so by measured S:N the comparison would be more favourable at the top.
+- **Fading shape agrees.** N5TW's VARA loses about 60 % on MPP against WGN at 30 dB (6.2 to 2.4) and little below 15 dB. Ours is limited by
+  the average S:N rather than by the channel type, with MPG, MPM and MPP within run-to-run spread below 20 dB, and MPP costing
+  15-25 % at 20-30 dB.
+
+**PACTOR 4 (Take Three, SCS DR-7800).** Hardware PACTOR is outside our scope, so these are for placing the
+software modems only.
+
+| IONOS setting | WGN | MPG | MPP |
+|---|---|---|---|
+| 30 | 5.4 kbit/s | 5.0 | 4.6 |
+| 25 | 5.4 | 3.8 | 3.2 |
+| 20 | 5.4 | 2.9 | 2.9 |
+| 15 | 3.2 | 2.1 | 2.0 |
+| 10 | 2.1 | 1.0 | 1.4 |
+| 5 | 0.5 | 0.3 | 0.4 |
+
+- **Ceiling.** A plateau at about 5.4 kbit/s on WGN from 20 to 30 dB. Our Data2G measured 5,233 bit/s on WGN at 29.4 dB, level with it.
+- **Fading cost.** It keeps about 85 % of its WGN speed on MPP at 30 dB, where VARA keeps about 40 %. N5TW has VARA ahead only on WGN above about 27 dB and "above 17 dB" on MPG; PACTOR 4 leads everywhere on MPP.
+- **No measured S:N or run-to-run spread** in the paper, so a PACTOR 4 curve can't be put on our measured axis. We have not compared Data2G, Mercury, Aether HF or ARDOP with it on fading.
+
+**ARDOP 2000** (not compared on this axis): N5TW has about 1.4 kbit/s on WGN at 30 dB, 0.3 at 15 and about 0.1 at 5; ours (1.0.2.9) measured 1,259 bit/s at 21.9 dB measured. Plausible, not checked in detail.
