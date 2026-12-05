@@ -2,6 +2,19 @@
 
 Part of the [results log](../results-log.md). All times UTC.
 
+> **Correction (5 Dec 2026): these are legacy-path results, not Burst.** Phil's reading of our logs showed all 36
+> sessions on 4-5 Dec ran `BURST-SELECTION Legacy` at `SESSION BW = 2000 HZ`, with the old `ofdm` capability offer
+> (not `ofdm2400`) and no Burst bulk frame. Build 587 enables Burst only when Express sends `ARQBW 2400MAX`, and
+> Express sends it only when its ARDOP bandwidth is 2400. Ours was 2000 (the Winlink Express 1.8.6.0 default we had
+> left "unchanged from 1.0.2.9"), and the host's command overrides the TNC's own setting. So the flat top at about
+> 1,108 bit/s, the 22-34 % of Data2G above 4 dB and the S:N that differs by frame type are the old 2000 Hz path, not
+> Burst. What stands: the old path works (291/291 attachments identical) and its weak-signal floor. What does not:
+> any statement about Burst, or about 587's progress at good S:N. Our run checks did not read the log's
+> `BURST-SELECTION` line. **Fix:** Phil's Express patch (`Express_13.zip`: patched `RMS Express.exe` plus DLLs),
+> then Settings -> ARDOP TNC Settings -> maximum bandwidth 2400 Hz, and Max BW 2400 on the session screen. Re-run
+> with 588 or the current build: calibration, then WGN 40, 12, 2 and -2, then the sweeps if Burst shows. Not yet done
+> (the bench is busy with the ULTRA 0.6.4.5 sweeps). The numbers below are kept, labelled "2000 Hz legacy path".
+
 ## Stage 4b: ARDOP 1.0.3.587 development build on white noise (4-5 Dec 2026)
 
 **Build.** A development build Phil sent on 3 Dec 2026 (his latest of that day; no commit hash given).

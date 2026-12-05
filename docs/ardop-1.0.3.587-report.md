@@ -4,6 +4,14 @@ For Phil (ARDOP development). From VA3ZTF's HF modem bench, 4–5 Dec 2026. **De
 The full run record is in the bench repository (`docs/results/4b-ardop-1.0.3.587.md`); the other modems' figures are the
 published ones in the WGN report (`docs/wgn-report.md`).
 
+> **Correction (5 Dec 2026), after Phil's reading of our logs.** Every session in this report ran in **legacy mode at
+> 2000 Hz**, not Burst: `BURST-SELECTION Legacy`, `SESSION BW = 2000 HZ`, the old `ofdm` offer, and no Burst bulk
+> frame. Our Winlink Express sent `2000MAX` and so overrode the TNC's own 2400 setting. **Read every figure below as the
+> 2000 Hz legacy path.** The flat top speed (about 1,108 bit/s), the comparison with VARA HF and Data2G at good S:N
+> and the remarks on S:N changing with frame type describe that path and say nothing about Burst. The report's
+> conclusions about progress are withdrawn. What stands is that the legacy path works (291/291 identical) and its
+> weak-signal floor. A Burst re-run (Express patch, 2400 Hz, build 588 or current) follows.
+
 ## Summary
 
 - **Nothing was corrupted and nothing was lost to the bench.** 291 of 291 delivered attachments were byte-identical.
@@ -25,7 +33,7 @@ published ones in the WGN report (`docs/wgn-report.md`).
 | | |
 |---|---|
 | Build | ARDOP_Win "1.0.3.0.587" (called 1.0.3.587 here), sent 3 Dec 2026, no commit hash given. sha256 `804f8882ef5b411e8430d9397e6650e673f7d1519b598dedc563e9991bd525b2` |
-| Setup | Two Winlink Express 1.8.6.0 instances on one Windows machine, one IONOS HF channel simulator, audio only. ARDOP's drive (DriveLevel 90 / 75) and every other TNC setting unchanged from 1.0.2.9 and 1.0.3.3 |
+| Setup | Two Winlink Express 1.8.6.0 instances on one Windows machine, one IONOS HF channel simulator, audio only. ARDOP's drive (DriveLevel 90 / 75) and every other TNC setting unchanged from 1.0.2.9 and 1.0.3.3. **Express's ARDOP bandwidth was 2000 Hz, so Burst never started (see the correction above)** |
 | Channel | White Gaussian noise only, 3 kHz. No fading yet for this build |
 | Workload | One-way, station 2 to station 1, ten messages per run: 50 KB at the good-S:N settings, 5 KB below. Three runs per setting, 60-minute time box |
 | S:N axis | **Measured at the receiver** for ARDOP's own data frames (3 kHz), not the IONOS setting |

@@ -343,6 +343,14 @@ alone with `scripts/windows/hfbench_ui_do.ps1` and then as a whole. Results:
   restarted instance, Winlink's dialogs (Import, message boxes) appear as children
   of the main window, not as top-level windows. Dialog searches now look in both.
 
+### Check the mode the modem actually ran (added 5 Dec 2026)
+
+A modem's headline mode can be off by a host setting. ARDOP 1.0.3.587's Burst mode ran in none of our 36 sessions
+because Winlink Express sent a 2000 Hz bandwidth. **Before every calibration with a new build, read the TNC's own log**
+(for ARDOP: `BURST-SELECTION`, `SESSION BW`, the capability offer, and the frame types used) and confirm it shows
+the mode under test. Put the line in the stage file. Any host-side bandwidth or mode setting counts as a modem setting
+(see below) and is recorded.
+
 ### Modem settings that only matter on the air
 
 A busy-channel detector protects other stations. On the bench there are none, and at
