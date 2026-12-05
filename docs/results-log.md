@@ -42,7 +42,7 @@ Split by stage on 27 Nov 2026, so a session reads only the stage it needs. Secti
 | Stage 3: VARA HF 4.9.1, white noise | [3-vara-hf-wgn.md](results/3-vara-hf-wgn.md) | Stage 3 |
 | Stage 4: ARDOP 1.0.3.3 development build | [4-ardop-1.0.3.3.md](results/4-ardop-1.0.3.3.md) | Stage 4 |
 | Stage 4b: ARDOP 1.0.3.587 development build, white noise | [4b-ardop-1.0.3.587.md](results/4b-ardop-1.0.3.587.md) | Stage 4b |
-| Stage 5: ULTRA 0.6.2 (paused) | [5-ultra.md](results/5-ultra.md) | Stage 5 |
+| Stage 5: ULTRA 0.6.2 (paused), 5b: 0.6.4.5 re-test | [5-ultra.md](results/5-ultra.md) | Stage 5, 5b |
 | Stage 6: Aether HF; Modem73; white-noise stage complete | [6-aether-modem73-wgn-complete.md](results/6-aether-modem73-wgn-complete.md) | Stage 6; Modem73 2.5.0; White-noise stage complete |
 | Stage 7: fading (MPG, MPM, MPP) | [7-fading.md](results/7-fading.md) | Stage 7; VARA HF, Data2G and Mercury dev build 19947164 on fading channels |
 
