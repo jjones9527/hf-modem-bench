@@ -172,3 +172,86 @@ Why: the 4-5 Dec runs above were all 2000 Hz legacy mode (see the correction at 
 For scale: the legacy 587 smoke runs gave 1,185 / 1,170 bit/s net (1,372 / 1,442 per message). A new campaign name is needed to repeat a run (fresh message IDs).
 
 **Sweeps** (started 6 Dec, `ardopwatch-587bw.sh`): `sweep-ardop587-50k-bw2400` (WGN 40, 22, 17; 3 x 10 x 50 KB), `sweep-ardop587-5k-bw2400` (WGN 17, 12, 7, 2, 0, -2, -5; 3 x 10 x 5 KB), `crest-ardop587-bw2400` (8 settings, 3 x 5 KB), same order seeds and 60-minute time box as 4b. Results to follow.
+
+### Results (campaigns finished 23:04 UTC, 6 Dec 2026)
+
+Setup as above: Express 1.8.6.5, Ardop P2P bandwidth 2400, ARDOP 1.0.3.587, DriveLevel 86, no relay, one-way 2 -> 1,
+60-minute time box (no run reached it), IONOS firmware 2.06 (knob still the channel authority). Campaigns: `sweep-ardop587-50k-bw2400`
+(started 15:01 UTC), `sweep-ardop587-5k-bw2400` (17:21), `crest-ardop587-bw2400` (22:15). `hfbench results --verify`
+on the bench machine, S:N from `scripts/txlog_snr.py` (transmit log `txcrest-20261206-1404` plus listen recordings
+`listen-20261206-1459` and `-1720`), PAPR from `scripts/crest_report.py`.
+
+**Burst confirmed.** The TNC debug logs of both stations hold 38 sessions in the three campaigns (9 + 21 + 8), each with
+`BURST-SELECTION Armed` (station 1) / `Probing` (station 2) followed by `Burst <id>` (38/38) and `BURST-STREAM-*` frames;
+no `Legacy`. The connect line still reads `SESSION BW = 2000 HZ`, as in the smoke runs.
+
+**Delivery: 324/324 attempted messages delivered, all 324 attachments byte-identical** (90/90, 210/210, 24/24; no
+corrupted, stalled, cut or incomplete message; all 38 runs `completed`, none time-boxed, no `dnc`).
+
+#### sweep-ardop587-50k-bw2400 (WGN 40, 22, 17; 10 x 50 KB per run)
+
+| IONOS setting | Measured data S:N | Runs | Delivered | Net bit/s median (range) | Per message median (range) | Connect | PAPR (0.01 %) / data average |
+|---|---|---|---|---|---|---|---|
+| WGN 40 | 28.5 / 28.5 / 28.5 dB | 0002, 0003, 0005 | 30/30 | **5,494** (5,198-5,776) | 6,367 (5,968-6,487) | 5-8 s | 7.9 dB / -14.2 dBFS |
+| WGN 22 | 19.2 / 19.2 / 19.2 | 0001, 0007, 0009 | 30/30 | **4,932** (4,738-4,946) | 5,530 (5,527-5,533) | 4-12 s | 7.9 / -14.2 |
+| WGN 17 | 15.7 / 15.7 / 15.7 | 0004, 0006, 0008 | 30/30 | **3,838** (3,699-3,855) | 4,162 (4,117-4,163) | 4-9 s | 6.8 / -13.0 |
+
+For the legacy 2000 Hz path of the same build (Stage 4b above): 1,108 / 1,114 / 967 bit/s net at 24.3 / 16.4 / 11.9 dB.
+Burst is about 5.0x, 4.4x and 4.0x of that at these settings. The measured S:N at the same IONOS setting is higher than in
+4b (WGN 40: 28.5 vs 24.3 dB; WGN 17: 15.7 vs 12.0 dB): the waveform differs (Burst data frames, DriveLevel 86 instead of
+90, mean level -14.2 / -13.0 dBFS), and measured S:N depends on the waveform (Stage 1), so compare at equal measured S:N, not by setting.
+
+#### sweep-ardop587-5k-bw2400 (WGN 17 to -5; 10 x 5 KB per run)
+
+| IONOS setting | Measured data S:N | Runs | Delivered | Net bit/s median (range) | Per message median (range) | Connect | PAPR (0.01 %) / data average |
+|---|---|---|---|---|---|---|---|
+| WGN 17 | 15.8 / 15.8 / 15.8 dB | 0007, 0011, 0013 | 30/30 | **2,505** (2,488-2,523) | 3,440 (3,435-3,606) | 4 s | 6.6-6.7 dB / -12.9 dBFS |
+| WGN 12 | 12.0 / 11.9 / 12.0 | 0009, 0017, 0019 | 30/30 | **1,804** (1,795-1,919) | 2,483 (2,401-2,485) | 4 s | 5.6 / -11.9 |
+| WGN 7 | 7.5 / 7.7 / 7.5 | 0004, 0018, 0021 | 30/30 | **1,244** (1,138-1,415) | 1,716 (1,676-1,901) | 4-5 s | 5.1-5.4 / -11.3 to -11.6 |
+| WGN 2 | 2.9 / 2.8 / 2.8 | 0014, 0015, 0020 | 30/30 | **729** (614-750) | 801 (794-1,001) | 4-8 s | 5.0 / -11.2 |
+| WGN 0 | 1.0 / 0.9 / 1.0 | 0001, 0005, 0012 | 30/30 | **618** (617-643) | 729 (723-783) | 4-8 s | 4.8 / -10.9 |
+| WGN -2 | -0.9 / -0.9 / -0.9 | 0003, 0008, 0016 | 30/30 | **315** (285-350) | 385 (382-402) | 4 s | 4.7 / -10.9 |
+| WGN -5 | -3.9 / -3.9 / -3.8 | 0002, 0006, 0010 | 30/30 | **233** (229-241) | 286 (270-289) | 4-8 s | 4.7 / -10.9 |
+
+Compared at about the same measured S:N, legacy 4b gave 606 bit/s at 12.0 dB, 294 at 4.5, 157 at 0.2, 123 at -4.0;
+here 1,804 at 12.0 dB, 729 at 2.9, 618 at 1.0 and 233 at -3.9 dB. Every run, even at WGN -5, delivered 10/10 inside the
+time box (4b: 4-8 of 10 at WGN -2 and -5, with one `dnc` at -2). Station 2's mean level steps down with S:N
+(-14.2 to -10.9 dBFS) as ARDOP moves to lower-order frames. The lowest settings (WGN -2, -5) read -0.9 and -3.9 dB: the 4b
+legacy runs at the same settings read -2 to -5.9 dB, but with different waveforms.
+
+#### crest-ardop587-bw2400 (one 3 x 5 KB run per setting)
+
+Time boxed at 20 minutes; the net bit/s includes the connect and handover and is lower than the sweeps'.
+
+| Run | IONOS | Measured S:N | Delivered | Net bit/s (per message) | Connect | PAPR / data average |
+|---|---|---|---|---|---|---|
+| 0001 | WGN 40 | 29.4 dB | 3/3 | 2,350 (4,236) | 8 s | 7.0 dB / -13.2 dBFS |
+| 0002 | WGN 22 | 20.4 | 3/3 | 2,040 (3,791) | 12 s | 6.7 / -12.9 |
+| 0003 | WGN 17 | 16.5 | 3/3 | 1,897 (3,430) | 8 s | 5.9 / -12.2 |
+| 0004 | WGN 12 | 11.7 | 3/3 | 1,545 (2,770) | 8 s | 5.6 / -11.9 |
+| 0005 | WGN 7 | pending | 3/3 | 1,011 (1,715) | 12 s | 5.1 / -11.3 |
+| 0006 | WGN 2 | pending | 3/3 | 520 (960) | 4 s | 4.9 / -11.0 |
+| 0007 | WGN -2 | pending | 3/3 | 330 (437) | 4 s | 4.8 / -10.9 |
+| 0008 | WGN -5 | pending | 3/3 | 187 (243) | 8 s | 4.7 / -10.9 |
+
+24/24 delivered attachments identical. S:N for 0001-0004 is from the tail of `listen-20261206-1459-3` (4-5 blocks per run: indicative, +/- 1 dB;
+the sweeps' S:N at the same setting is 0.9-1.7 dB lower for WGN 40, 22 and 17). Runs 0005-0008 fall inside recordings that
+were still open when this was written (`listen-20261206-1459-4`, `-1720-3`, `-2213-1`, each of 150 minutes, ending
+00:43-01:00 UTC 7 Dec): **S:N for 0005-0008 pending** (run `scripts/txlog_snr.py` on the campaign when they close, then update this table).
+
+#### Transmit peaks (D5 limit 1,200 mV p-p on the IONOS Lvl)
+
+The IONOS Lvl is read by eye and is not logged, so no Lvl reading exists for these runs; the operator's check at DriveLevel 86
+was about 850 mV p-p (smoke f). What the transmit log gives is the digital peak at the sound-card output: the highest
+sample in each run is **-5.4 to -6.1 dBFS at both stations, every run** (50 KB sweep -5.85 to -6.02; 5 KB sweep -5.43 to
+-6.06, the highest at WGN -5 and -2; crest -5.56 to -6.13). That is the same peak as the connect frames at DriveLevel
+86 and 90 in the smoke logs (about -6.0 dBFS): the peak level does not change with the data waveform, only its mean does (so the PAPR
+falls from 7.9 dB at WGN 40 to 4.7 dB at WGN -5 at nearly constant peak). The highest peak (-5.4 dBFS) is 0.6 dB above the -6.0 dBFS of the smoke runs; if Lvl follows the digital peak linearly
+that is about 910 mV p-p against 850. No run is near 1,200 mV p-p, but this is inferred from the log, not read.
+
+#### Incidents
+
+- No `recover` call, no duplicate-message reset, no stall, no cut, no corrupted or incomplete message. 38/38 runs `completed`.
+- The routine `(ui call returned COMError)` lines in each console (9, 21 and 8, one per run) and one `prepare attempt 1 failed ... retrying in 30 s` in each of the two sweeps' consoles; no run was lost.
+- Recorders: the three listen recordings (`1459`, `1720`, `2213`, 150-minute chunks) and `txcrest-20261206-1404` were
+  still running when this was written (23:10 UTC); none was ended, so no open chunk was cut.

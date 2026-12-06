@@ -34,7 +34,7 @@ Documents:
 | Bench relay for VARA-protocol modems (`scripts/vara_relay.py`): logs the host interface and holds Winlink's 5-min P2P timer | ✅ |
 | White noise (WGN): ARDOP 1.0.2.9, Mercury 1.9.23, Data2G 0.5.1, VARA HF 4.9.1, Aether HF 0.2.0-beta.159 | ✅ done 13–20 Nov ([report](docs/wgn-report.md)) |
 | ARDOP 1.0.3.3 development build | 50 KB sweep only; newer build to come |
-| ARDOP 1.0.3.587 development build (Phil, 3 Dec; not published) | ✅ WGN done 4–5 Dec: 291/291 delivered attachments identical, lowest S:N delivering −5.9 dB ([results](docs/results/4b-ardop-1.0.3.587.md)); fading still to run |
+| ARDOP 1.0.3.587 development build (Phil, 3 Dec; not published) | ✅ WGN done 4–5 Dec: 291/291 delivered attachments identical, lowest S:N delivering −5.9 dB ([results](docs/results/4b-ardop-1.0.3.587.md)); fading still to run; Burst re-run at 2400 Hz done 6 Dec: 324/324 identical, 5,494 bit/s net at 28.5 dB, 233 bit/s at −3.9 dB ([Stage 4c](docs/results/4b-ardop-1.0.3.587.md)) |
 | ULTRA 0.6.4.5 development build | ✅ WGN done 5–6 Dec: 189/189 delivered attachments identical, 2,710 bit/s net at 23.8 dB (50 KB), floor between 1 and 3.4 dB measured (5 KB); fading not run ([results](docs/results/5-ultra.md); 0.6.2 paused, secup/ProjectUltra#38) |
 | Modem73, Quicksilver | not tested (no Winlink ARQ interface; not ready) |
 | Fading channels (CCIR; MPG, MPM, MPP): VARA HF, Data2G, Mercury dev build 19947164 | ✅ done 21 Nov - 4 Dec ([results](docs/results/7-fading.md)); ARDOP and Aether HF still to run, VARA HF MPP 5 KB runs 0005-0008 to re-run |
