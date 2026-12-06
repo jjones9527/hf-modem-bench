@@ -11,6 +11,10 @@ including every fault, is in [results-log.md](results-log.md).
 multipath. Real HF fades, and the order can change in fading channels, which are tested next.
 Results apply to the versions named.
 
+**Updated 6 December 2026: PACTOR 4 reference.** The report now shows PACTOR 4 for comparison
+(section 4, "Against PACTOR 4"). We have no PACTOR 4 hardware, so those figures are **extrapolated**
+from N5TW's published 2020 IONOS study, not measured on this bench, and carry caveats the section lists.
+
 **Updated 6 December 2026: ULTRA.** ULTRA 0.6.4.5-pre-alpha, a development build, was tested on 5–6
 December. Its earlier version (0.6.2) couldn't be tested here because it answered its own
 signal on the bench; 0.6.4.5 works, and its results are now in the summary, the comparison
@@ -72,6 +76,11 @@ the receiver** for each modem's own data frames, in a 3 kHz bandwidth.
     VARA HF. 1.9.23 froze in 8 of 16 long sessions and stopped at about −3 dB.
 - **ARDOP 1.0.2.9** was behind in speed and stopped working at about −3 dB. Its corruptions come
     from a weak frame check in 1.0.2.9 ([results log](results-log.md)).
+- **PACTOR 4** (hardware, not tested here; N5TW's 2020 figures, extrapolated) plateaus at about
+    5,370 bit/s from 20 to 30 dB. Data2G's best (5,233 bit/s at 29.4 dB) is level with that plateau, within the
+    chart's ±10 %. VARA HF reaches about 60 % of it, ULTRA and Aether HF about half, and Mercury's development
+    build and ARDOP about a quarter. Below about 10 dB the gap closes and several software modems pass the PACTOR 4
+    curve (section 4). Treat this as placement, not a measured comparison.
 - No corrupted message ever reached a user: every corruption was caught by Winlink. Every
     delivered attachment, over 2,000 in all, matched what was sent byte for byte.
 
@@ -294,6 +303,53 @@ sound card:
 - **No modem here was asked to work peak-limited.** How each would choose its speed on a real,
     peak-limited transmitter wasn't tested.
 
+### Against PACTOR 4 (extrapolated, not measured on this bench)
+
+![Net throughput of the six modems with PACTOR 4 read off N5TW's chart, log scale](charts/wgn/pactor4-wgn.png)
+
+PACTOR 4 needs dedicated hardware, so it is not one of the bench's modems. The dotted line is **N5TW's**
+white-noise result for the SCS DR-7800 TNC, from *A comparison of Winlink digital mode performance… Take Three*
+(Nov 2020, the same IONOS simulator). We read it off his chart (bytes per minute × 8/60, good to about ±10 %):
+
+| IONOS setting (dB) | 30 | 25 | 20 | 15 | 10 | 5 | 0 |
+|---|---|---|---|---|---|---|---|
+| PACTOR 4 (bit/s) | 5,370 | 5,370 | 5,370 | 3,240 | 2,110 | 530 | 130 |
+
+His paper stops at 0 dB. Net bit/s of each modem at the same S:N, with its share of PACTOR 4's figure in
+brackets (modem values interpolated on the measured axis; 50 KB runs at 15 dB and above, 5 KB runs below; n/a =
+no measured points around that S:N):
+
+| S:N (dB) | PACTOR 4 | ARDOP 1.0.2.9 | VARA HF | Data2G | Mercury dev | Aether HF | ULTRA (dev) |
+|---|---|---|---|---|---|---|---|
+| 20 | 5,373 | 1,175 (22 %) | 2,938 (55 %) | 4,574 (85 %) | 1,244 (23 %) | 2,407 (45 %) | 2,763 (51 %) |
+| 15 | 3,240 | 947 (29 %) | 2,177 (67 %) | n/a | 1,324 (41 %) | n/a | 2,620 (81 %) |
+| 10 | 2,107 | 417 (20 %) | 1,019 (48 %) | 1,657 (79 %) | 768 (36 %) | 976 (46 %) | 854 (41 %) |
+| 5 | 533 | 173 (33 %) | 534 (100 %) | 956 (179 %) | 521 (98 %) | 685 (129 %) | 431 (81 %) |
+| 0 | 133 | 89 (67 %) | 161 (121 %) | 529 (398 %) | 221 (166 %) | 155 (116 %) | n/a |
+
+- **At the top** PACTOR 4 sits at 5,370 bit/s and Data2G reaches 5,233 (97 %); the other modems top out between
+    1,260 (ARDOP) and 3,340 (VARA HF).
+- **In the middle** (10–15 dB) PACTOR 4 is ahead of every software modem measured here; ULTRA comes closest at 15 dB.
+- **At 5 dB and below** the software modems catch up with it, and most pass it. His transfers were about 120 KB
+    against our 5 KB there (below), so this end is the least comparable.
+
+What limits this comparison:
+- **Different S:N axes.** His S:N is the IONOS setting. Ours is measured at the receiver, and each modem's
+    measured value differs from its setting by a different amount (section 3). The table puts the same S:N number on
+    both axes. Reading the modems by their IONOS setting instead would move them by those differences, in
+    either direction depending on the modem, so the ratios above carry that uncertainty on top of the ±10 %.
+- **Different workload.** He used about 120 KB transfers for the fast modes. Fast modes run faster on larger
+    transfers, so our 50 KB and 5 KB runs sit below what they would do at 120 KB.
+- **Different hardware and a different bench:** two SCS TNCs, sound cards with isolation transformers, an earlier
+    IONOS firmware.
+- **One run per point, as far as the paper says,** with no spread on his chart; ±10 % is only our reading error.
+- **Take Two (July 2020) of the same paper has different PACTOR 4 numbers** because the simulator was revised.
+    Take Three is used here.
+- **Not a ranking.** It places the software modems against a hardware reference. It says nothing about fading, where
+    N5TW found PACTOR 4 leading (see the fading report).
+
+The chart and table come from `scripts/wgn_pactor_chart.py`.
+
 ## 5. Results by modem
 
 Each table lists every point on the charts: the median of its runs, with the measured S:N for the
@@ -503,6 +559,8 @@ delivered at −6.0 dB. Its busy detector had to be turned off: it blocked every
 
 - **White noise only.** No fading, no multipath, no interference. Fading (CCIR) tests are next,
     and the ranking may change there.
+- **PACTOR 4 is not a bench result.** It is N5TW's 2020 figures read off a chart (about ±10 %), on his bench,
+    with 120 KB transfers and the IONOS setting as the S:N axis. Section 4 lists the differences.
 - **One bench, one direction.** Two Winlinks on one PC, peer-to-peer, station 2 to station 1.
     There was no transmitter, so no ALC, no transmit/receive switching time and no real-radio
     filters.
