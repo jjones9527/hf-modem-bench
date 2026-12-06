@@ -1,0 +1,34 @@
+# ULTRA (ProjectUltra) 0.6.4.5-pre-alpha development build (5 Dec 2026), same WGN settings, order seeds and time box as VARA HF,
+# ARDOP, Mercury and Data2G; one-way station 2 (VE3XZQ) -> station 1 (VA3ZTF): ULTRA rejects a call from its own callsign.
+# Station 2 through the bench relay (8320 -> 8310). Started by hfbench_start_ultra.ps1 (recovery restarts both TNCs).
+# Drive: --tx-drive 0.35 (0.50 peaked near 1,200 mV p-p on the IONOS: per-burst crest clipping gives 4-6 dB more average
+# power than 0.6.2); Lvl under 1,000 mV at both stations; about 4-5 dB under the reference level at WGN 40 (D5 exception
+# as VARA HF). Measured S:N is the axis.
+[campaign]
+name = "crest-ultra645"
+stage = "crest"
+replicates = 1
+profiles = ["WGN"]
+snr_db = [40, 22, 17, 12, 7, 2, -2, -5]
+order = "sequential"
+abort_minutes = 25
+abort_retries = 1
+time_box_minutes = 20
+
+[ionos]
+bandwidth_hz = 3000
+multipaths = 2
+
+[payload]
+file = "Text_5KB"
+bytes = 5120
+sha256 = "85741279e9a689624407e58e599340c048a72fdd56c9695345c6a1ac827384d4"
+messages = 3
+
+[[modems]]
+name = "ULTRA"
+version = "0.6.4.5"
+bandwidth_hz = 2750
+
+[[impairments]]
+name = "none"

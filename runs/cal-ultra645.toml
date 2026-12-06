@@ -1,0 +1,32 @@
+# ULTRA (ProjectUltra) 0.6.4.5-pre-alpha re-test (5 Dec 2026): drive-level check (D5). WGN 40, 3 x Text_50KB one-way
+# 2 -> 1, station 2 through the holding relay (8320 -> 8310), --tx-drive 0.50 (its default) on both
+# stations, with the S:N recorder running (re-test of the 0.6.3 fixes: self-echo, TNC recovery, stuck PTT; the waveform now clips each burst to a per-mode crest factor, so average power at the same drive is 4-6 dB higher than 0.6.4.2): the received burst power on each path against the
+# tone check's (levels-tonecheck.json) gives each station's offset from the IONOS reference.
+[campaign]
+name = "cal-ultra645"
+stage = "smoke"
+replicates = 1
+profiles = ["WGN"]
+snr_db = [40]
+order = "sequential"
+abort_minutes = 40
+abort_retries = 3
+time_box_minutes = 30
+
+[ionos]
+bandwidth_hz = 3000
+multipaths = 2
+
+[payload]
+file = "Text_50KB"
+bytes = 51200
+sha256 = "3ec10a0b30de0039bb0b949d7e160a5d4625c03ba2f245a60785d3973e0279f9"
+messages = 3
+
+[[modems]]
+name = "ULTRA"
+version = "0.6.4.5"
+bandwidth_hz = 2750
+
+[[impairments]]
+name = "none"

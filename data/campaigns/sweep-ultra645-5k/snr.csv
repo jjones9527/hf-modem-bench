@@ -1,0 +1,19 @@
+run_id,setting_db,data_snr_db,data_n,control_snr_db,keyed_by,ardop_ptt_data,data_modes
+sweep-ultra645-5k-0001,17,12.85,35,,"tx log (sender, digital)",, 100%
+sweep-ultra645-5k-0002,-2,-3.01,19,,"tx log (sender, digital)",, 100%
+sweep-ultra645-5k-0003,12,7.97,35,,"tx log (sender, digital)",, 100%
+sweep-ultra645-5k-0004,17,12.82,35,,"tx log (sender, digital)",, 100%
+sweep-ultra645-5k-0005,-5,-5.82,18,,"tx log (sender, digital)",, 100%
+sweep-ultra645-5k-0006,12,8.06,37,,"tx log (sender, digital)",, 100%
+sweep-ultra645-5k-0007,-5,-6.14,17,,"tx log (sender, digital)",, 100%
+sweep-ultra645-5k-0008,-2,-3.2,20,,"tx log (sender, digital)",, 100%
+sweep-ultra645-5k-0009,-5,-6.06,19,,"tx log (sender, digital)",, 100%
+sweep-ultra645-5k-0010,7,3.41,106,,"tx log (sender, digital)",, 100%
+sweep-ultra645-5k-0011,12,8.02,38,,"tx log (sender, digital)",, 100%
+sweep-ultra645-5k-0012,2,0.98,19,,"tx log (sender, digital)",, 100%
+sweep-ultra645-5k-0013,2,0.67,26,,"tx log (sender, digital)",, 100%
+sweep-ultra645-5k-0014,7,3.37,69,,"tx log (sender, digital)",, 100%
+sweep-ultra645-5k-0015,17,12.81,35,,"tx log (sender, digital)",, 100%
+sweep-ultra645-5k-0016,7,3.42,106,,"tx log (sender, digital)",, 100%
+sweep-ultra645-5k-0017,2,0.73,21,,"tx log (sender, digital)",, 100%
+sweep-ultra645-5k-0018,-2,-3.24,20,,"tx log (sender, digital)",, 100%

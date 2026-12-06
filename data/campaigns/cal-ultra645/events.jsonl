@@ -1,0 +1,2 @@
+{"event": "start", "host": "BENCH-PC", "ionos_ack": "BANDWIDTH:3000=OK; MULTIPATH:2=OK; OFFSET:0=OK; FADE DEPTH:0=OK; FADE FREQ:0=OK; FM DEVIATION:0=OK; FM RATE:0=OK; WGN:40=OK", "log_connected_utc": "2026-12-05T15:13:24+00:00", "mids": "QAPWL206682S PK6N3ZVCU0AU BID5LLB4HXH0", "run_id": "cal-ultra645-0001", "t_local": "2026-12-05T10:13:24-05:00", "t_utc": "2026-12-05T15:13:24+00:00"}
+{"event": "end", "host": "BENCH-PC", "notes": "", "outcome": "completed", "run_id": "cal-ultra645-0001", "t_local": "2026-12-05T10:20:02-05:00", "t_utc": "2026-12-05T15:20:02+00:00"}

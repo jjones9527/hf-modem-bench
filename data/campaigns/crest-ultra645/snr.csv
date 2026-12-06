@@ -1,0 +1,9 @@
+run_id,setting_db,data_snr_db,data_n,control_snr_db,keyed_by,ardop_ptt_data,data_modes
+crest-ultra645-0001,40,25.3,13,,"tx log (sender, digital)",, 100%
+crest-ultra645-0002,22,17.41,13,,"tx log (sender, digital)",, 100%
+crest-ultra645-0003,17,12.81,12,,"tx log (sender, digital)",, 100%
+crest-ultra645-0004,12,8.01,14,,"tx log (sender, digital)",, 100%
+crest-ultra645-0005,7,3.38,32,,"tx log (sender, digital)",, 100%
+crest-ultra645-0006,2,0.75,22,,"tx log (sender, digital)",, 100%
+crest-ultra645-0007,-2,-3.08,20,,"tx log (sender, digital)",, 100%
+crest-ultra645-0008,-5,-5.66,8,,"tx log (sender, digital)",, 100%
