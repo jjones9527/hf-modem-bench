@@ -1,0 +1,35 @@
+# Repeat of smoke-ardop587-bw2400 (6 Dec 2026): that campaign name had been imported by two aborted attempts, so station 1 rejected its messages as duplicates; a new name gives new message IDs.
+# ARDOP 1.0.3.587 at 2400 Hz bandwidth (Burst mode), repeat of smoke-ardop587 (4-5 Dec 2026). That run was entirely 2000 Hz legacy
+# mode: Express 1.8.6.0 sent ARQBW 2000MAX and 587 enables Burst only at 2400 (Phil's log reading, 5 Dec 2026; see
+# docs/results/4b-ardop-1.0.3.587.md correction). Now Express 1.8.6.5 (Phil's patch, Express_13.zip) with 'Ardop P2P
+# Channel Bandwidth=2400' in both RMS Express.ini; ARDOP_Win TNC.ini ARQBandwidth=2400MAX. Same build, same levels
+# (DriveLevel 90 / 75), same IONOS settings and rules. Confirm Burst in the TNC log (BURST-SELECTION, SESSION BW,
+# ofdm2400 offer) after the first run. Development build, not published (D4).
+[campaign]
+name = "smoke-ardop587-bw2400b"
+stage = "smoke"
+replicates = 1
+profiles = ["WGN"]
+snr_db = [40]
+order = "sequential"
+abort_minutes = 40
+abort_retries = 3
+time_box_minutes = 30
+
+[ionos]
+bandwidth_hz = 3000
+multipaths = 2
+
+[payload]
+file = "Text_50KB"
+bytes = 51200
+sha256 = "3ec10a0b30de0039bb0b949d7e160a5d4625c03ba2f245a60785d3973e0279f9"
+messages = 3
+
+[[modems]]
+name = "ARDOP"
+version = "1.0.3.587"
+bandwidth_hz = 2400
+
+[[impairments]]
+name = "none"

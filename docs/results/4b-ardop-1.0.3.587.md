@@ -143,3 +143,32 @@ where 1.0.2.9 is ahead; by setting it is level with 1.0.3.3 at WGN 40 and 22 (1,
 Stage 4b result: **1.0.3.587 (dev), ARDOP WGN: smoke 24.3 dB 1,185 bit/s net; 50 KB 967-1,114 net bit/s at 12-16 dB;
 5 KB 606 / 474 / 294 / 157 / 123 / 39 bit/s net at 12 / 8 / 4.5 / 0.2 / -4 / -5 dB; 291/291 delivered attachments identical;
 lowest S:N delivering -5.9 dB.**
+
+## Stage 4c: ARDOP 1.0.3.587 at 2400 Hz, Burst mode re-run (6 Dec 2026)
+
+Why: the 4-5 Dec runs above were all 2000 Hz legacy mode (see the correction at the top). This stage repeats them with Burst enabled.
+
+**Bench changes (all recorded here and in `docs/test-plan.md`, Decisions):**
+- **Express 1.8.6.0 -> 1.8.6.5** in both installs (`C:\RMS Express`, `C:\RMS Express 2`), Phil's patch `Express_13.zip` (patched `RMS Express.exe` plus ten DLLs), applied with `hfbench_express_swap.ps1 apply -Label express-1.8.6.5-phil`; the 1.8.6.0 originals are in each install's `backup-1.8.6.0`, the inis were copied to `RMS Express.ini.before-express13-20261206-*.bak`.
+- **`Ardop P2P Channel Bandwidth=2000` -> `2400`** in both `RMS Express.ini` (this is what Express sends as `ARQBW`; the TNC's own `ARQBandwidth=2400MAX` was already set and is overridden by the host). The session window shows Max BW 2400.
+- **Station 2 `Callsign=VA3ZTF`** again (as in all earlier ARDOP stages); the ULTRA setting VE3XZQ is kept as `RMS Express.ini.ultra-ve3xzq-20261206.bak`.
+- **ARDOP `DriveLevel` 90 -> 86**, both stations (`ARDOP_Win TNC.ini`). Reason: at 90 the IONOS Lvl peaked just over 1,000 and reached about 1,100 mV p-p (limit 1,200, D5), so Burst frames peak higher than the legacy ones (legacy data peaks -9.7 dBFS digital, Lvl under 1,000). At 75 the peaks were under 500 mV p-p (digital -13.5 dBFS, 7.5 dB lower than at 90: DriveLevel is not linear); at 86 the operator read about 850 mV p-p. **Caveat:** the transmit log's digital peaks at 86 equal those at 90 (about -6.0 dBFS on the connect frames, data-frame mean about -13.3 dBFS at station 2), so the 86 vs 90 difference in Lvl is not explained by the log; the sweeps' own transmit log (txcrest) records the peaks for every run.
+- IONOS firmware 2.06 (flashed earlier the same day, see Decisions); `hfbench` IONOS client updated for 2.06's reply format (debug lines before the `OK`, an `ACK ... OK|ERROR` line after it).
+- An edit of `DriveLevel` in the ini is lost if the TNC is running (it rewrites the file on exit): set it with Winlink and both TNCs closed, or in the TNC's settings window.
+
+**Burst confirmed.** TNC log, both stations, smoke runs: `BURST-SELECTION Armed` then `Burst <id>`, `BURST-STREAM-*` frames; the connection line still reads `SESSION BW = 2000 HZ` and Burst is selected after probing. The 4-5 Dec sessions read `BURST-SELECTION Legacy` and had no Burst frame.
+
+**Smoke runs** (WGN 40, 3 x 50 KB, one-way 2 -> 1, per-message rate from the receiving Winlink; all 3 of 3 delivered):
+
+| Campaign | DriveLevel | Per-message rate (bit/s) | Note |
+|---|---|---|---|
+| smoke-ardop587-bw2400 | 90 | not run | aborted: two attempts imported its message IDs before Winlink was up; station 1 then rejected the 3 messages as duplicates, so every session connected, exchanged proposals and closed |
+| smoke-ardop587-bw2400b | 90 | 6,745 / 8,432 / 8,439 | operator missed the Lvl peak |
+| smoke-ardop587-bw2400c | 90 | 6,132 / 7,666 / 7,671 | Lvl peaks about 1,100 mV p-p |
+| smoke-ardop587-bw2400d | 90 -> 75 | 7,331 / 4,819 / 6,889 | drive changed by hand mid-session |
+| smoke-ardop587-bw2400e | 75 | 5,529 / 6,883 / 6,889 | Lvl peaks under 500 mV p-p |
+| smoke-ardop587-bw2400f | 86 | 6,745 / 8,432 / 8,439 | Lvl peaks about 850 mV p-p |
+
+For scale: the legacy 587 smoke runs gave 1,185 / 1,170 bit/s net (1,372 / 1,442 per message). A new campaign name is needed to repeat a run (fresh message IDs).
+
+**Sweeps** (started 6 Dec, `ardopwatch-587bw.sh`): `sweep-ardop587-50k-bw2400` (WGN 40, 22, 17; 3 x 10 x 50 KB), `sweep-ardop587-5k-bw2400` (WGN 17, 12, 7, 2, 0, -2, -5; 3 x 10 x 5 KB), `crest-ardop587-bw2400` (8 settings, 3 x 5 KB), same order seeds and 60-minute time box as 4b. Results to follow.

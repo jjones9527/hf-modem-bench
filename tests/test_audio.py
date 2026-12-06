@@ -217,3 +217,51 @@ def test_listen_per_direction_snr_and_offset():
 def test_listen_flags_asymmetry():
     series, ptt = _listen_case(snr1=5.0, snr2=15.0)
     assert "ASYMMETRIC" in au.format_listen(au.analyze_listen(series, ptt))
+
+
+class ScriptedSerial:
+    """Replies as firmware 2.06 does: debug lines, then OK, then an ACK line."""
+
+    def __init__(self, replies):
+        self.replies = replies  # {command: [lines]}
+        self.sent = []
+        self.timeout = 2.0
+        self._q = []
+
+    def reset_input_buffer(self):
+        self._q = []
+
+    def write(self, d):
+        c = d.decode().strip()
+        self.sent.append(c)
+        self._q = list(self.replies.get(c, ["?"]))
+
+    def readline(self):
+        return (self._q.pop(0) + "\r\n").encode() if self._q else b""
+
+
+def test_ionos_firmware_206_debug_lines_and_ack():
+    ser = ScriptedSerial({
+        "MULTIPATH:2": ["Line 1014 SetIQTapDelays: intMode = 0  Paths:2", "OK", "ACK MULTIPATH:2 GEN=7 OK"],
+        "WGN:20": [" Ratio= 156.06", "   SigGain=0.99", "OK", "ACK WGN:20 GEN=8 OK"],
+    })
+    acks = Ionos(ser).apply("MULTIPATH:2; WGN:20")
+    assert [a.reply for a in acks] == ["OK", "OK"]
+    assert ser.timeout == 2.0  # restored
+
+
+def test_ionos_firmware_206_ack_error_is_a_rejection():
+    ser = ScriptedSerial({"MPG:25": ["OK", "ACK MPG:25 GEN=3 ERROR"]})
+    with pytest.raises(IonosError, match="rejected"):
+        Ionos(ser).apply("MPG:25")
+
+
+def test_ionos_firmware_206_probe_question_mark_with_ack_error():
+    ser = ScriptedSerial({"HFBENCH_PROBE": ["?", "ACK WGN:40 GEN=24 ERROR"]})
+    assert Ionos(ser).probe()
+
+
+def test_ionos_firmware_203_plain_ok_and_probe():
+    ser = ScriptedSerial({"WGN:20": ["OK"], "HFBENCH_PROBE": ["?"]})
+    assert Ionos(ser).apply("WGN:20")[0].reply == "OK"
+    assert Ionos(ser).probe()

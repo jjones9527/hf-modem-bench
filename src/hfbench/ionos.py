@@ -1,6 +1,7 @@
 """IONOS SIM USB serial control (manual rev 2.03, section 6 and Fig. 10).
 
-Each command is acknowledged with "OK" or "?" before the next one is sent.
+Each command is acknowledged with "OK" or "?" before the next one is sent. Firmware 2.05 and later also print
+debug lines before the "OK" and an "ACK ... OK|ERROR" line after it (see Ionos._read_reply).
 Serial commands mimic turning the knobs. There is no serial "save" command;
 EEPROM is written only by pushing the right knob [manual Fig. 9], so
 anything set over serial lasts until power-off. At power-on the unit returns
@@ -69,12 +70,49 @@ class Ionos:
     def close(self) -> None:
         self.ser.close()
 
+    def _read_reply(self) -> str:
+        """One command's reply. Firmware 2.03 answers a single "OK" or "?". Firmware 2.05 and later may print
+        debug lines first (mode changes, S:N calibration blocks) and follow the "OK" with an
+        "ACK <command> GEN=<n> OK|ERROR" line that reports what the DSP is really running; an ACK ERROR counts
+        as a rejection. Returns "OK", "?", "ERROR", the last line seen, or "" if nothing arrived."""
+        lines: list[str] = []
+        reply = ""
+        for _ in range(80):  # debug text can precede the reply
+            line = self.ser.readline().decode("ascii", errors="replace").strip()
+            if not line:
+                break
+            lines.append(line)
+            if line.upper() in ("OK", "?"):
+                reply = line.upper()
+                break
+        if not reply:
+            return lines[-1] if lines else ""
+        # drain a trailing ACK line without waiting out the full read timeout on 2.03
+        old_timeout = getattr(self.ser, "timeout", None)
+        if old_timeout is not None:
+            self.ser.timeout = 0.4
+        try:
+            for _ in range(6):
+                line = self.ser.readline().decode("ascii", errors="replace").strip()
+                if not line:
+                    break
+                if line.upper().startswith("ACK "):
+                    # after an OK, an ACK ERROR means the DSP did not apply it; after a "?" the ACK just reports the
+                    # last applied command (2.06 answers an unknown command that way), so the "?" stands
+                    if reply == "OK" and line.upper().endswith("ERROR"):
+                        reply = "ERROR"
+                    break
+        finally:
+            if old_timeout is not None:
+                self.ser.timeout = old_timeout
+        return reply
+
     def send(self, command: str) -> Ack:
         check_allowed(command, allow_gains=self.allow_gains)
         for attempt in range(self.retries + 1):
             self.ser.reset_input_buffer()
             self.ser.write(command.encode("ascii") + b"\r\n")
-            reply = self.ser.readline().decode("ascii", errors="replace").strip()
+            reply = self._read_reply()
             if reply:
                 return Ack(command, reply)
             time.sleep(0.2 * (attempt + 1))
