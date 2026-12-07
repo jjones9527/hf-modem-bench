@@ -228,16 +228,13 @@ Time boxed at 20 minutes; the net bit/s includes the connect and handover and is
 | 0001 | WGN 40 | 29.4 dB | 3/3 | 2,350 (4,236) | 8 s | 7.0 dB / -13.2 dBFS |
 | 0002 | WGN 22 | 20.4 | 3/3 | 2,040 (3,791) | 12 s | 6.7 / -12.9 |
 | 0003 | WGN 17 | 16.5 | 3/3 | 1,897 (3,430) | 8 s | 5.9 / -12.2 |
-| 0004 | WGN 12 | 11.7 | 3/3 | 1,545 (2,770) | 8 s | 5.6 / -11.9 |
-| 0005 | WGN 7 | pending | 3/3 | 1,011 (1,715) | 12 s | 5.1 / -11.3 |
-| 0006 | WGN 2 | pending | 3/3 | 520 (960) | 4 s | 4.9 / -11.0 |
-| 0007 | WGN -2 | pending | 3/3 | 330 (437) | 4 s | 4.8 / -10.9 |
-| 0008 | WGN -5 | pending | 3/3 | 187 (243) | 8 s | 4.7 / -10.9 |
+| 0004 | WGN 12 | 11.9 | 3/3 | 1,545 (2,770) | 8 s | 5.6 / -11.9 |
+| 0005 | WGN 7 | 7.5 dB | 3/3 | 1,011 (1,715) | 12 s | 5.1 / -11.3 |
+| 0006 | WGN 2 | 3.0 dB | 3/3 | 520 (960) | 4 s | 4.9 / -11.0 |
+| 0007 | WGN -2 | -1.0 dB | 3/3 | 330 (437) | 4 s | 4.8 / -10.9 |
+| 0008 | WGN -5 | -3.4 dB | 3/3 | 187 (243) | 8 s | 4.7 / -10.9 |
 
-24/24 delivered attachments identical. S:N for 0001-0004 is from the tail of `listen-20261206-1459-3` (4-5 blocks per run: indicative, +/- 1 dB;
-the sweeps' S:N at the same setting is 0.9-1.7 dB lower for WGN 40, 22 and 17). Runs 0005-0008 fall inside recordings that
-were still open when this was written (`listen-20261206-1459-4`, `-1720-3`, `-2213-1`, each of 150 minutes, ending
-00:43-01:00 UTC 7 Dec): **S:N for 0005-0008 pending** (run `scripts/txlog_snr.py` on the campaign when they close, then update this table).
+24/24 delivered attachments identical. S:N from `scripts/txlog_snr.py` with the transmit log and the listen recordings (`listen-20261206-1459-3`/`-4`, `-1720-3`, `-2213-1`, closed 7 Dec ~01:00 UTC; first run on 0001-0004 had used only the tail of `1459-3`, indicative +/- 1 dB, re-run: 29.4, 20.4, 16.5, 11.9 dB). Runs 0001-0004 rest on 4-5 bursts each (n=4-5), 0005-0008 on 9-26. Same S:N as the sweeps at the same setting within about 1 dB for WGN 12 and below; WGN 40, 22 and 17 read 0.9-1.7 dB higher here (few bursts).
 
 #### Transmit peaks (D5 limit 1,200 mV p-p on the IONOS Lvl)
 
