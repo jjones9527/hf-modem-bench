@@ -21,11 +21,12 @@ Read these instead of the whole history:
 | Bench-machine scripts | `scripts/windows/README.md` |
 | Published results | `docs/wgn-report.md` (white noise) |
 
-As of 4 Dec 2026: white-noise stage complete for five modems. Fading (MPG/MPM/MPP, N5TW sweep) done for VARA HF and Data2G (420/420 each) and the Mercury dev build 19947164 (349/350 reached messages delivered, 60-minute time box; measured S:N done); still to run on HF: ARDOP, Aether HF, and VARA HF MPP 5 KB runs 0005-0008 (`fade-vara-mpp-5k`) to re-run. FM stage (VARA FM, Loki FM platform tests) paused; plan in `docs/fm-test-plan.md`. Update this line when the stage changes.
+As of 7 Dec 2026: white-noise stage complete for five modems. Fading (MPG/MPM/MPP, N5TW sweep) done for VARA HF and Data2G (420/420 each) and the Mercury dev build 19947164 (349/350 reached messages delivered, 60-minute time box; measured S:N done); ARDOP 1.0.3.587 Burst fading (drive 80) 50 KB done (180/180), 5 KB (`fade-ardop587-5k`) running; still to run on HF: ULTRA, Aether HF, ARDOP 1.0.2.9, and VARA HF MPP 5 KB runs 0005-0008 (`fade-vara-mpp-5k`) to re-run. FM stage (VARA FM, Loki FM platform tests) paused; plan in `docs/fm-test-plan.md`. Update this line when the stage changes.
 
 ## Rules that are easy to get wrong
 
-- **The IONOS channel type is knob-only** (firmware 2.03): over USB it changes the display and S:N but not the channel processing. Group runs by channel and stop for the operator at each change; a tone check comes before each group.
+- **IONOS channel type: USB on firmware 2.06, knob on 2.03.** The unit is on 2.06 (6 Dec 2026), where `MPG:`/`MPM:`/`MPP:` over USB really apply the channel; `STATUS` shows the live mode. Campaigns from 7 Dec (`fade-ardop587-*`) set the channel over USB, in one campaign in random order, with the knob left on WGN and a tone check (`ionos_fadetest.py`) first. All earlier fading results were knob-set on 2.03 and stand. `hfbench run` logs the IONOS input level every second to `runs/<campaign>/levels.jsonl` (shares the runner's COM3, so don't open the port yourself during a campaign); the 1,200 mV p-p limit still applies.
+- **ARDOP drive is set in Winlink Express, not the TNC.** Edit `Drive Level=` in `RMS Express.ini` (two lines per install) with Winlink and both TNCs closed; editing `ARDOP_Win TNC.ini` alone does not hold.
 - **Times are UTC** in Winlink and ARDOP logs and in all our stamps. Mercury's own log is local time.
 - **Measured S:N is the x-axis**, never the IONOS setting.
 - **VARA-protocol modems** (VARA HF, Mercury, Data2G, ULTRA) run with the bench relay (`-Relay`), which holds Winlink Express's 5-minute P2P timer DISCONNECT. Label every such result.
