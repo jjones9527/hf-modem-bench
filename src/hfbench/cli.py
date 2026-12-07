@@ -260,12 +260,23 @@ def cmd_run(args):
         print("\nNext run ready. Press Enter to continue, q then Enter to stop.")
         return input().strip().lower() != "q"
 
+    levels = None
+    if ionos is not None and not args.no_levels:
+        from .ionos import LevelMonitor, read_status
+
+        if read_status(ionos) is None:
+            print("note: IONOS does not answer STATUS (firmware before 2.05?): level logging off")
+        else:
+            levels = LevelMonitor(ionos, d / "levels.jsonl").start()
+            print(f"IONOS level log: {d / 'levels.jsonl'} (STATUS every {levels.period_s:g} s)")
     runner = BenchRunner(d, winlink_session_source(args.winlink_dir),
-                         ionos=ionos, automation=automation, key=key, poll_s=args.poll,
+                         ionos=ionos, levels=levels, automation=automation, key=key, poll_s=args.poll,
                          recover=bool(args.recover and automation is not None))
     try:
         runner.run(max_runs=args.max_runs, wait_between=between)
     finally:
+        if levels is not None:
+            levels.stop()
         if ionos is not None:
             ionos.close()
 
@@ -666,6 +677,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--auto-continue", type=float, metavar="SECONDS",
                    help="start the next run after this pause instead of waiting for Enter")
     _profile_args(s)
+    s.add_argument("--no-levels", action="store_true", help="do not log the IONOS input level (STATUS) during runs")
     s.add_argument("--recover", action="store_true",
                    help="with --automate: after a failed run, clear both Outboxes, restart both Winlink "
                         "Express instances and their Ardop P2P sessions, then continue")

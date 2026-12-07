@@ -70,6 +70,7 @@ class BenchRunner:
     key: Callable[[], str | None] = lambda: None
     say: Callable[[str], None] = print
     poll_s: float = 2.0
+    levels: object | None = None                      # hfbench.ionos.LevelMonitor or None
     recover: bool = False                             # after a dnc: automation.recover(), then go on
     PREPARE_ATTEMPTS: ClassVar[int] = 3              # UI errors while queueing a run are retried
     PREPARE_RETRY_S: ClassVar[float] = 30.0
@@ -157,6 +158,7 @@ class BenchRunner:
 
         session: lp.Session | None = None
         last_alert: datetime | None = None
+        warned = False
         boxed_at: datetime | None = None
         # Failed connects (test-protocol §4: abort after abort_retries failed connects).
         max_calls = int(row.get("abort_retries") or 3)
@@ -186,6 +188,11 @@ class BenchRunner:
                 for s in self.sessions():
                     if (s.transport, s.connected_utc) == (session.transport, session.connected_utc):
                         session = s
+
+            lv = self.levels
+            if lv is not None and lv.peak >= lv.warn_mv and not warned:
+                warned = True
+                self.say(f"\a*** IONOS input level {lv.peak:.0f} mV p-p (limit 1,200) ***")
 
             if k in ("i", "d"):
                 outcome = "invalid" if k == "i" else "dnc"
@@ -283,7 +290,14 @@ class BenchRunner:
                 break
             if results and wait_between is not None and not wait_between():
                 break
+            if self.levels is not None:
+                self.levels.begin(row["run_id"])
             r = self.run_one(row)
+            if self.levels is not None:
+                info = self.levels.end()
+                self.say(f"IONOS input level, peak {info['peak_mvpp']:.0f} mV p-p"
+                         + (" *** OVER THE 1,200 mV LIMIT ***" if info["over_limit"] else
+                            " (over 1,100 mV: check headroom)" if info["over_warn"] else ""))
             if r is None:
                 break
             results.append(r)

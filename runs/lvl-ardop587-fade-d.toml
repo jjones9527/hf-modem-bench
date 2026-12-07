@@ -1,0 +1,31 @@
+# DRIVE 80 (d), set in RMS Express.ini (Drive Level), which Express sends to the TNC at connect and which overrides ARDOP_Win TNC.ini: the earlier checks (b, c) and the 6 Dec sweeps ran at 90 (7 Dec 02:00 UTC).
+# (limit 1,200 mV p-p, D5; DriveLevel 86 read about 850 on WGN). 3 x Text_5KB each, 30-min time box. Channel set over USB (firmware 2.06).
+[campaign]
+name = "lvl-ardop587-fade-d"
+stage = "fading"
+replicates = 1
+profiles = ["MPG", "MPM", "MPP"]
+snr_db = [0]
+order = "blocked-random"
+order_seed = 72
+abort_minutes = 90
+abort_retries = 3
+time_box_minutes = 30
+
+[ionos]
+bandwidth_hz = 3000
+multipaths = 2
+
+[payload]
+file = "Text_5KB"
+bytes = 5120
+sha256 = "85741279e9a689624407e58e599340c048a72fdd56c9695345c6a1ac827384d4"
+messages = 3
+
+[[modems]]
+name = "ARDOP"
+version = "1.0.3.587"
+bandwidth_hz = 2400
+
+[[impairments]]
+name = "none"

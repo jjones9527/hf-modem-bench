@@ -13,8 +13,11 @@ we send CR+LF. Replies end in CR+LF. The baud rate is irrelevant (USB CDC).
 
 from __future__ import annotations
 
+import json
+import threading
 import time
 from dataclasses import dataclass
+from pathlib import Path
 
 
 class IonosError(RuntimeError):
@@ -60,6 +63,7 @@ class Ionos:
         self.ser = ser
         self.retries = retries
         self.allow_gains = allow_gains
+        self.lock = threading.RLock()  # the runner's thread and the level monitor share one port
 
     @classmethod
     def open(cls, port: str, *, timeout: float = 2.0) -> "Ionos":
@@ -108,6 +112,10 @@ class Ionos:
         return reply
 
     def send(self, command: str) -> Ack:
+        with self.lock:
+            return self._send(command)
+
+    def _send(self, command: str) -> Ack:
         check_allowed(command, allow_gains=self.allow_gains)
         for attempt in range(self.retries + 1):
             self.ser.reset_input_buffer()
@@ -136,3 +144,99 @@ class Ionos:
     def probe(self) -> bool:
         """True if the unit answers. Sends an invalid command, which changes nothing."""
         return self.send("HFBENCH_PROBE").reply == "?"
+
+
+def parse_status(line: str) -> dict:
+    """'STATUS MODE=MPG S:N_DB=0 ... INPUT_MVPP=47 ...' -> {'MODE': 'MPG', ..., 'INPUT_MVPP': 47.0}."""
+    out: dict = {}
+    for tok in line.split()[1:]:
+        k, _, v = tok.partition("=")
+        try:
+            out[k] = float(v)
+        except ValueError:
+            out[k] = v
+    return out
+
+
+def read_status(io: "Ionos") -> dict | None:
+    """One STATUS query (firmware 2.05+): live mode, S:N, GEN and INPUT_MVPP / INPUT_MVPP_MAXHOLD (the front-panel
+    Lvl in mV p-p). Returns None if the unit does not answer. Holds the port lock, so it never interleaves with
+    a command the runner is sending."""
+    with io.lock:
+        io.ser.reset_input_buffer()
+        io.ser.write(b"STATUS\r\n")
+        for _ in range(10):
+            line = io.ser.readline().decode("ascii", errors="replace").strip()
+            if not line:
+                return None
+            if line.startswith("STATUS "):
+                return parse_status(line)
+    return None
+
+
+class LevelMonitor:
+    """Polls STATUS in a background thread and logs the IONOS input level (what you read as Lvl) to a JSONL file,
+    with the current run id. Per-run peak = highest INPUT_MVPP sample; if INPUT_MVPP_MAXHOLD rose during the run
+    the hold value counts too (it catches a peak between two polls). The runner shares its port.
+    Limits (D5): warn at warn_mv, and the runner says so; the red threshold is 1200 mV p-p."""
+
+    def __init__(self, io: "Ionos", path: str | Path, *, period_s: float = 1.0, warn_mv: float = 1100.0,
+                 limit_mv: float = 1200.0, clock=time.time):
+        self.io, self.path, self.period_s = io, Path(path), period_s
+        self.warn_mv, self.limit_mv, self.clock = warn_mv, limit_mv, clock
+        self.run_id: str | None = None
+        self.peak = 0.0
+        self.hold0: float | None = None
+        self.last: dict | None = None
+        self.errors = 0
+        self._stop = threading.Event()
+        self._t: threading.Thread | None = None
+
+    def begin(self, run_id: str) -> None:
+        self.hold0 = (self.last or {}).get("INPUT_MVPP_MAXHOLD")
+        self.peak, self.run_id = 0.0, run_id
+
+    def end(self) -> dict:
+        """Close the run's accounting: {'peak_mvpp', 'over_warn', 'over_limit'}; also appended to the log."""
+        hold = (self.last or {}).get("INPUT_MVPP_MAXHOLD")
+        peak = self.peak
+        if isinstance(hold, float) and self.hold0 is not None and hold > self.hold0:
+            peak = max(peak, hold)
+        info = {"peak_mvpp": round(peak, 1), "over_warn": peak >= self.warn_mv, "over_limit": peak >= self.limit_mv}
+        self._write({"t": self.clock(), "run_id": self.run_id, "event": "run_end", **info})
+        self.run_id = None
+        return info
+
+    def _write(self, rec: dict) -> None:
+        with self.path.open("a") as f:
+            f.write(json.dumps(rec) + "\n")
+
+    def poll_once(self) -> dict | None:
+        st = read_status(self.io)
+        if st is None:
+            self.errors += 1
+            return None
+        self.last = st
+        v = st.get("INPUT_MVPP")
+        if self.run_id and isinstance(v, float):
+            self.peak = max(self.peak, v)
+        self._write({"t": self.clock(), "run_id": self.run_id, "mode": st.get("MODE"), "snr": st.get("S:N_DB"),
+                     "gen": st.get("GEN"), "mvpp": v, "maxhold": st.get("INPUT_MVPP_MAXHOLD")})
+        return st
+
+    def _loop(self) -> None:
+        while not self._stop.wait(self.period_s):
+            try:
+                self.poll_once()
+            except Exception:
+                self.errors += 1
+
+    def start(self) -> "LevelMonitor":
+        self._t = threading.Thread(target=self._loop, daemon=True, name="ionos-levels")
+        self._t.start()
+        return self
+
+    def stop(self) -> None:
+        self._stop.set()
+        if self._t:
+            self._t.join(timeout=3)
