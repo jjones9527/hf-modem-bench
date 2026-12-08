@@ -310,12 +310,14 @@ def plot(points: list[Point], out_dir: str | Path, *, ceiling_db: float | None =
             if "Text_5KB" in present:
                 handles.append(Line2D([], [], ls=(0, (5, 3)), lw=2, marker="o", ms=7, mew=2, mfc=SURFACE, color=INK2,
                                       label="10 x 5 KB (dashed)"))
+            rows = -(-len(handles) // 4)
+            bottom = (0.07 if rows <= 2 else 0.03 + 0.035 * rows) if handles else 0
             if handles:
                 fig.legend(handles=handles, loc="lower center", ncol=min(len(handles), 4), fontsize=8,
                            frameon=False, labelcolor=INK, bbox_to_anchor=(0.5, 0.0))
-            fig.tight_layout(rect=(0, 0.07 if handles else 0, 1, 1))
+            fig.tight_layout(rect=(0, bottom, 1, 1))
             _place_end_labels(fig, ax, end_labels)
-            fig.tight_layout(rect=(0, 0.07 if handles else 0, 1, 1))   # again: make room for the labels
+            fig.tight_layout(rect=(0, bottom, 1, 1))   # again: make room for the labels
             for ext in ("png", "svg"):
                 f = out / f"{view}{metric}-{prof.lower()}.{ext}"
                 fig.savefig(f, facecolor=SURFACE)
