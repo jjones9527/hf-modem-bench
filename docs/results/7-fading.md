@@ -362,13 +362,26 @@ runs, so read it as order of magnitude):
 | 2-5 | 355-477 at 1.6-2.5 | 205-264 at 5.3-5.8 | 544-622 at 4.2-5.8 | 90-132 at 0.3-1.2 |
 | about 0 | 165-201 at -2.7 to -2.5 | 111-136 at 1.6-2.6 | 274-360 at -0.7 to 0.5 | 38-56 at -2.0 to -2.9 |
 
-ARDOP Burst is faster than VARA HF and Mercury at every row, by about 2 x at 22 dB and 1.7-2.0 x at 15 dB, and
-by more at the bottom (about 3-4 x VARA and Mercury at 2 dB, where it also measures lower in S:N than VARA
-at its setting 0). It is slower than Data2G: by about 20 % at 22 dB, 15-30 % at 15-17 dB
-(Data2G 2 dB higher in measured S:N), about level at 9-14 dB (1,060-1,413 against 1,105-1,577, Data2G 2-3 dB higher), and
-behind by about 30 % at 6-10 dB (754-819 against 1,056-1,161, Data2G 3-4 dB higher). At 2-5 dB and at about 0 dB Data2G is ahead too, with 2-3 dB more measured S:N
-(0 dB row: 274-360 at -0.7 to 0.5 dB against ARDOP 165-201 at -2.7 to -2.5). The rows do not put the two at one S:N, so the
-by-row ratios overstate Data2G's lead per dB; the data cannot say by how much.
+Rows in the table above sit at different measured S:N for each modem (Data2G's are 2-4 dB higher at the same setting, because
+its drive is lower), so comparing them row against row favours the modem with the higher S:N. The like-for-like comparison
+puts every modem at the same measured S:N: ARDOP's net bit/s over each other modem's, interpolated log-linearly between that
+modem's own measured points at ARDOP's measured S:N (the method of the WGN report; no extrapolation; range over MPG, MPM and MPP,
+`docs/charts/fading/points.csv`):
+
+| ARDOP measured S:N (about) | ARDOP / Data2G | ARDOP / VARA HF | ARDOP / Mercury |
+|---|---|---|---|
+| 22 dB | 0.78-0.85 | 2.0-2.5 | 4.2-4.7 |
+| 19 dB | 0.94-1.03 | 2.3-2.7 | 4.3-5.1 |
+| 15 dB | 1.16-1.37 | 2.3 | 3.5-3.9 |
+| 11 dB | 0.98-1.12 | 1.8-2.1 | 2.1-3.1 |
+| 6.5 dB | 1.04-1.23 | 2.6-3.2 | 2.7-3.0 |
+| 2 dB | 0.95-1.09 | 3.3 (MPG only) | 2.7-3.3 |
+
+ARDOP Burst is about 2-3 times VARA HF and 2.5-5 times Mercury at every matched S:N. Against Data2G it is **level, within about
+10 %, from 2 to 19 dB, ahead by 15-35 % near 15 dB, and behind by 15-20 % only near 22 dB**, where Data2G's net speed is still rising
+and ARDOP's has levelled at about 3.4-3.5 kbit/s. Below -2.5 dB no other modem was measured, so ARDOP's 165-201 bit/s at -2.7 dB has
+no comparison. Drive and gain differ per modem (VARA ALC -3, Data2G -5.0, Mercury -7.5/-8.0, ARDOP drive 80), which is why
+measured S:N, not the IONOS setting, is the axis.
 
 **Incidents.**
 - **Run 5 of `fade-ardop587-5k` listed 9 per-message receive rates, not 10.** All 10 messages were delivered and identical;

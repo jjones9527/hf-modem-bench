@@ -1,0 +1,258 @@
+# HF modems for Winlink on fading channels: report
+
+**Data2G, ARDOP, VARA HF and Mercury through MPG, MPM and MPP on one bench, 21 November – 8 December 2026**
+
+This report gives the fading-channel results of hf-modem-bench, how they were measured and how far they
+can be trusted. Its purpose is to help Winlink users choose a modem. It follows the white-noise report
+([wgn-report.md](wgn-report.md)), which explains the bench, the levels and the measured S:N in full; this
+report repeats only what a reader needs here. The day-by-day record, with every fault, is in
+[results/7-fading.md](results/7-fading.md).
+
+**Scope.** Four modems have been tested on fading so far: **Data2G 0.5.1, ARDOP 1.0.3.587 (Burst), VARA HF 4.9.1
+and Mercury development build 19947164**, each with 42 runs of 10 messages. **ULTRA 0.6.4.5, Aether HF 0.2.0-beta.159 and
+ARDOP 1.0.2.9 are still to run**; this report will be updated when they are. ARDOP 1.0.3.587 and Mercury 19947164 are
+**development builds**, not releases. Results apply to the versions named.
+
+## Contents
+
+1. Summary
+2. How the tests were done
+3. Results compared
+4. Against PACTOR 4 (extrapolated, not measured on this bench)
+5. Results by modem
+6. Fairness and limitations
+7. Data and reproducibility
+
+## 1. Summary
+
+- **Every message was delivered.** VARA HF 420 of 420, Data2G 420 of 420, ARDOP 1.0.3.587 420 of 420, all attachments
+  identical to what was sent. Mercury 349 of 350 of the messages that its 60-minute time box let it reach, none corrupted.
+  No modem failed to connect on any of the three channels, down to a measured S:N of about -3 dB (Mercury had one run recorded `dnc`, by a false freeze alert, section 5).
+- **Speed is where they differ.** At about 22-24 dB measured S:N (net bit/s over the whole session, median of two runs):
+  **Data2G 4.2-4.3 kbit/s, ARDOP Burst 3.4-3.5, VARA HF 1.4-1.8, Mercury 0.7-0.8.** At about 11-14 dB: Data2G 1.3-1.6,
+  ARDOP 1.1-1.4, VARA HF 0.8, Mercury 0.4 (Mercury's measured S:N is lower at the same setting). At the 0 dB setting
+  (measured -3 to +2.4 dB): Data2G 290-350, ARDOP 170-190, VARA HF 110-135, Mercury 40-55 bit/s.
+- **Like for like (the same measured S:N), ARDOP Burst and Data2G are level from 2 to 19 dB, within about 10 %.** ARDOP is ahead by
+  15-35 % near 15 dB and behind by 15-20 % near 22 dB, where ARDOP's speed has levelled off at about 3.4-3.5 kbit/s and Data2G's is still
+  rising. ARDOP is **about 2-3 times VARA HF** and **2-5 times Mercury** at the same measured S:N, and Data2G more.
+- **The fading type barely matters to any of them at the average S:N that fading channels give.** MPG, MPM and MPP are within
+  run-to-run spread of each other for Data2G, ARDOP and Mercury at almost every point. **VARA HF is the exception on MPP at high S:N**: it
+  loses 15-25 % at 20-30 dB setting (1,382 against 1,806 bit/s at 30 dB), and is level with MPG and MPM from 15 dB down.
+- **Fading costs speed against white noise, by modem** (at the same measured S:N, roughly; section 3). At IONOS settings 30-25 Data2G keeps about 80-90 % of its
+  white-noise speed, Mercury 55-70 %, ARDOP Burst 65-70 % and VARA HF 40-55 % (MPP the lowest); from setting 10 down Data2G keeps 55-70 %, ARDOP 55-75 %, VARA HF 40-60 % and Mercury 35-50 %.
+  These are approximate (white-noise speeds are interpolated, and payload sizes differ).
+- **Hardware PACTOR 4, by IONOS setting and from N5TW's 2020 chart, is ahead of every software modem at 30 dB and at 15 dB, level with Data2G at 20-25 dB and
+  behind it at 10 and 5 dB** (section 4). It is a labelled reference, not a measurement.
+
+![Net speed against measured S:N, one panel per channel](charts/fading/net-vs-snr-by-channel.png)
+
+## 2. How the tests were done
+
+**Bench.** As in the white-noise report: two Winlink Express stations on one Windows machine, peer to peer, audio only through one
+IONOS HF channel simulator at 3 kHz bandwidth. Data flows one way, station 2 to station 1.
+**Channels.** N5TW's sweep plus MPM: **MPG (good), MPM (moderate) and MPP (poor), 2 paths**, at IONOS S:N settings of **30, 25, 20, 15, 10, 5 and 0 dB**,
+two runs per setting, so **42 runs per modem**. Each run queues 10 messages, each with one attachment: **50 KB at settings 30-20, 5 KB at 15-0**
+(the white-noise stage's payload split, and the same sets for every modem). Each run has a **60-minute time box**: when it expires the session is ended and what
+was delivered counts. Runs ran in random order within each campaign.
+
+**Setting the channel.** On IONOS firmware 2.03 a channel-type command over USB changed only the display and the S:N, not the fading, which cost a first,
+invalid attempt (20-21 November; the 15 runs were white noise and were discarded). So **VARA HF, Data2G and Mercury were run with the channel set by the knob**, runs
+grouped by channel, with the operator turning it at each change. **The IONOS was flashed to firmware 2.06 on 6 December, where USB channel selection works,
+and ARDOP was run with the channel set over USB**, all three channels in one campaign. A **tone check** came before every group: a steady 1,500 Hz tone through the
+channel, measured in 50 ms blocks. White noise gives a spread (10-90 %) of about 0 dB; the fading channels 8-16 dB:
+
+| Channel | VARA HF (knob) | Mercury (knob) | ARDOP, 7 Dec (USB, firmware 2.06) |
+|---|---|---|---|
+| MPG | 6-13 dB, 0.16-0.32 crossings/s | 8.0-12.4 dB | 11.4 dB, 0.32/s |
+| MPM | 11-12 dB, 0.8-0.95/s | 15.3 dB, 0.63/s | 13.8 dB, 0.74/s |
+| MPP | 15.8 dB, 1.37/s | 16.2 dB, 1.58/s | 13.4 dB, 1.74/s |
+
+Data2G was checked the same way before each group (its numbers are in the stage file). The channels are those of the same IONOS profiles in both
+firmware versions, and the tone checks agree to within the spread of a single 20-second measurement of a slow fade.
+
+**Measured S:N.** As in the white-noise report, **the x-axis is the S:N of each modem's own data frames at the receiver**, not the IONOS setting
+(per run, from the sender's transmit log and station 1's recording, `scripts/txlog_snr.py`). The two differ by a modem's drive level: at setting 30 the measured S:N is
+5-8 dB lower, and at setting 0 it is between 3 dB lower and 2.4 dB higher. **The modems' drive levels were set to keep the IONOS input level under its
+1,200 mV p-p limit on the worst fading channel, and differ**, which is why measured S:N is the fair axis:
+
+| Modem | Drive / level setting | IONOS input level |
+|---|---|---|
+| Data2G 0.5.1 | `output_volume` -5.0 (at -1.0 and -3.0 the level passed 1,200 mV p-p at MPG, S:N 0; the first group was discarded and rerun) | under 1,000-1,100 mV p-p by eye |
+| VARA HF 4.9.1 | ALC drive -3 | by eye, within limits |
+| Mercury 19947164 | `tx_gain_db` -7.5 (station 1), -8.0 (station 2) | under 500-1,000 mV p-p by eye |
+| ARDOP 1.0.3.587 Burst | Drive Level 80, set in Winlink Express's `RMS Express.ini` (the TNC ini does not hold) | **650-867 mV p-p, logged once a second** |
+
+For ARDOP the IONOS level was **logged over USB** (firmware 2.06 `STATUS`, `INPUT_MVPP`, the same as the front-panel meter): no run went near the limit; the highest peak
+was 867 mV p-p (MPG, S:N 0), and peaks grow as S:N falls. The three earlier modems were watched by eye on the IONOS.
+
+**Relay.** VARA-protocol modems (VARA HF, Data2G) ran with the bench relay, which holds Winlink Express's 5-minute P2P timer from disconnecting and
+drops VARA's BUSY reports; Mercury's relay only logged. ARDOP ran without a relay. Label VARA HF and Data2G results accordingly.
+
+**What "net" means.** Net bit/s is the message bytes delivered times 8, over the whole session from connect to disconnect: it includes connect time,
+retries and every mode change, which is what a user waits for. (Per-message rates, in the stage file, are higher.)
+For Mercury's 50 KB runs the 60-minute box ended 17 of 18 runs before all ten messages were delivered; their net bit/s is what 60 minutes delivered.
+
+## 3. Results compared
+
+Net speed against measured S:N, with the two runs at each setting as dots and the median joined. Filled markers are the 50 KB runs, open markers the 5 KB runs:
+
+![Net speed against measured S:N, one panel per channel](charts/fading/net-vs-snr-by-channel.png)
+
+**MPG (good)**: net bit/s, median of two runs, with the median measured S:N in brackets.
+
+| IONOS setting | Payload | Data2G | ARDOP 587 Burst | VARA HF | Mercury |
+|---|---|---|---|---|---|
+| 30 | 50KB | 4,282 (23.4 dB) | 3,454 (21.9 dB) | 1,806 (23.4 dB) | 838 (22.6 dB) |
+| 25 | 50KB | 3,966 (20.5 dB) | 3,405 (18.7 dB) | 1,622 (20.5 dB) | 792 (19.1 dB) |
+| 20 | 50KB | 2,945 (17.5 dB) | 2,511 (15.2 dB) | 1,396 (16.6 dB) | 723 (14.8 dB) |
+| 15 | 5KB | 1,261 (13.3 dB) | 1,115 (11.2 dB) | 796 (12.9 dB) | 387 (7.9 dB) |
+| 10 | 5KB | 1,079 (9.9 dB) | 796 (6.1 dB) | 478 (9.0 dB) | 182 (3.4 dB) |
+| 5 | 5KB | 569 (4.5 dB) | 379 (1.8 dB) | 209 (5.3 dB) | 104 (-0.1 dB) |
+| 0 | 5KB | 286 (-0.7 dB) | 171 (-2.7 dB) | 113 (1.6 dB) | 42 (-2.6 dB) |
+
+**MPM (moderate)**: net bit/s, median of two runs, with the median measured S:N in brackets.
+
+| IONOS setting | Payload | Data2G | ARDOP 587 Burst | VARA HF | Mercury |
+|---|---|---|---|---|---|
+| 30 | 50KB | 4,347 (24.4 dB) | 3,373 (22.4 dB) | 1,689 (24.3 dB) | 723 (22.6 dB) |
+| 25 | 50KB | 4,285 (20.6 dB) | 3,464 (18.9 dB) | 1,637 (21.4 dB) | 745 (19.5 dB) |
+| 20 | 50KB | 3,250 (17.6 dB) | 2,405 (15.4 dB) | 1,411 (17.4 dB) | 606 (15.2 dB) |
+| 15 | 5KB | 1,416 (13.7 dB) | 1,316 (11.4 dB) | 772 (13.2 dB) | 361 (8.7 dB) |
+| 10 | 5KB | 1,059 (10.2 dB) | 810 (6.6 dB) | 504 (9.1 dB) | 159 (3.1 dB) |
+| 5 | 5KB | 572 (5.6 dB) | 387 (2.2 dB) | 239 (5.6 dB) | 114 (0.6 dB) |
+| 0 | 5KB | 312 (-0.2 dB) | 188 (-2.6 dB) | 128 (2.4 dB) | 47 (-2.2 dB) |
+
+**MPP (poor)**: net bit/s, median of two runs, with the median measured S:N in brackets.
+
+| IONOS setting | Payload | Data2G | ARDOP 587 Burst | VARA HF | Mercury |
+|---|---|---|---|---|---|
+| 30 | 50KB | 4,236 (23.7 dB) | 3,446 (22.2 dB) | 1,382 (24.6 dB) | 744 (22.5 dB) |
+| 25 | 50KB | 3,875 (20.8 dB) | 3,470 (19.1 dB) | 1,346 (21.5 dB) | 698 (19.5 dB) |
+| 20 | 50KB | 3,221 (17.8 dB) | 2,291 (15.4 dB) | 1,259 (17.5 dB) | 558 (14.4 dB) |
+| 15 | 5KB | 1,567 (14.3 dB) | 1,359 (11.0 dB) | 773 (13.0 dB) | 370 (8.4 dB) |
+| 10 | 5KB | 1,148 (10.2 dB) | 766 (6.7 dB) | 575 (9.1 dB) | 167 (3.3 dB) |
+| 5 | 5KB | 616 (5.3 dB) | 472 (2.2 dB) | 233 (5.9 dB) | 127 (1.1 dB) |
+| 0 | 5KB | 353 (0.3 dB) | 189 (-2.5 dB) | 136 (no S:N) | 56 (-2.1 dB) |
+
+
+The tables repeat the chart's data. Medians are of two runs; the 50 KB rows are the first three. Mercury's 50 KB figures step by about 93 bit/s per message, because the time box
+ends the run: read differences of one message as noise. VARA HF's MPP 5 KB runs at settings 5 and 0 have no measured S:N for four runs (a recorder gap), so the 0 dB MPP
+figure is by setting only; those four runs are to be repeated.
+
+### Does the fading type matter?
+
+![Net speed for MPG, MPM and MPP, one panel per modem](charts/fading/channel-effect-by-modem.png)
+
+- **Data2G, ARDOP and Mercury hardly notice the channel.** At the same measured S:N, MPG, MPM and MPP are within run-to-run spread: at about 22 dB 4.2-4.3
+  kbit/s for Data2G and 3.4-3.5 for ARDOP on all three. In places MPP is slightly ahead at low S:N (ARDOP at 5 dB: 472 against 379-387; Data2G at 5 dB: 616
+  against 569-572).
+- **VARA HF is the only modem that loses on the poor channel**, and only at high S:N: at settings 30-20, MPP is 15-25 % under MPG and MPM
+  (1,382 against 1,689-1,806 at 30). From 15 dB down all three are level, and at 10 dB and 0 dB MPP is slightly ahead.
+- **The measured S:N of the three channels agrees within about 1 dB at each setting**, so the comparison across channels stands on measured S:N.
+
+### Share of the fastest modem
+
+![Share of the fastest modem at each IONOS setting](charts/fading/share-of-fastest.png)
+
+By IONOS setting, **Data2G is the fastest at every setting and channel**, ARDOP Burst about 55-90 % of it, VARA HF about 30-60 % and Mercury about 15-30 %. **This chart is by setting, which flatters Data2G**:
+its lower drive puts its measured S:N 2-4 dB higher than ARDOP's at the same setting. At the same measured S:N Data2G and ARDOP are level (next).
+
+### Like for like: the same measured S:N
+
+ARDOP Burst's net bit/s over each other modem's, interpolated log-linearly between that modem's own measured points at ARDOP's measured S:N (no extrapolation; the range over
+MPG, MPM and MPP; `charts/fading/points.csv`):
+
+| ARDOP measured S:N (about) | ARDOP / Data2G | ARDOP / VARA HF | ARDOP / Mercury |
+|---|---|---|---|
+| 22 dB | 0.78-0.85 | 2.0-2.5 | 4.2-4.7 |
+| 19 dB | 0.94-1.03 | 2.3-2.7 | 4.3-5.1 |
+| 15 dB | 1.16-1.37 | 2.3 | 3.5-3.9 |
+| 11 dB | 0.98-1.12 | 1.8-2.1 | 2.1-3.1 |
+| 6.5 dB | 1.04-1.23 | 2.6-3.2 | 2.7-3.0 |
+| 2 dB | 0.95-1.09 | 3.3 (MPG only) | 2.7-3.3 |
+
+ARDOP Burst is **level with Data2G, within about 10 %, from 2 to 19 dB, ahead by 15-35 % near 15 dB, and behind by 15-20 % only near 22 dB**. Below about -2.5 dB no other
+modem was measured, so ARDOP's 165-200 bit/s at -2.7 dB has no comparison. The 15 dB advantage is partly the payload boundary: Data2G's two nearest points are a 50 KB run at 17.5 dB and a 5 KB run at 13.3 dB, and the interpolation between them is
+lower than a single payload would give, while ARDOP has a 50 KB point at 15.2 dB. Treat the 15 dB row as 'level or ahead', not as a 35 % lead.
+
+### What fading costs
+
+Net speed on fading at a given measured S:N, as a share of the same modem's white-noise speed at the same measured S:N (white-noise results from the white-noise report,
+interpolated; ranges over the three channels; approximate, because the white-noise and fading runs use different payload sizes at some points):
+
+| Modem | Setting 30-25 | 20 | 15-10 | 5-0 |
+|---|---|---|---|---|
+| Data2G | 0.80-0.90 | 0.76-0.83 | 0.63-0.81 | 0.56-0.63 |
+| ARDOP Burst | 0.66-0.72 | 0.94-1.06 (see below) | 0.66-0.82 | 0.56-0.71 |
+| VARA HF | 0.42-0.57 | 0.46-0.56 | 0.50-0.65 | 0.37-0.45 |
+| Mercury | 0.56-0.70 | 0.42-0.55 | 0.42-0.59 | 0.33-0.48 |
+
+Fading takes about **10-20 % from Data2G at settings 30-25, about 30 % from ARDOP Burst, 45-60 % from VARA HF and 30-45 % from Mercury**, and from setting 10 down every modem keeps only
+roughly 35-75 % of its white-noise speed. **ARDOP's setting-20 figure is not trustworthy**: at its measured 15 dB the white-noise curve has only a few points, and the ARDOP white-noise 50 KB and 5 KB points sit either side of it.
+
+## 4. Against PACTOR 4 (extrapolated, not measured on this bench)
+
+We have no PACTOR 4 hardware. N5TW's 2020 IONOS study (*Take Three*) tested the SCS DR-7800 on the same simulator, with **the IONOS setting as the x-axis, one run per point, 120 KB transfers, read off a
+chart (about +-10 %)**. Put by IONOS setting (our modems' measured S:N is 3-7 dB under the setting at the top, so this is the friendliest reading for PACTOR 4 and the least for us), net kbit/s:
+
+| IONOS setting | PACTOR 4 MPG | Data2G MPG | ARDOP Burst MPG | VARA HF MPG | PACTOR 4 MPP | Data2G MPP | ARDOP Burst MPP | VARA HF MPP |
+|---|---|---|---|---|---|---|---|---|
+| 30 | 5.0 | 4.3 | 3.5 | 1.8 | 4.6 | 4.2 | 3.4 | 1.4 |
+| 25 | 3.8 | 4.0 | 3.4 | 1.6 | 3.2 | 3.9 | 3.5 | 1.3 |
+| 20 | 2.9 | 2.9 | 2.5 | 1.4 | 2.9 | 3.2 | 2.3 | 1.3 |
+| 15 | 2.1 | 1.3 | 1.1 | 0.8 | 2.0 | 1.6 | 1.4 | 0.8 |
+| 10 | 1.0 | 1.1 | 0.8 | 0.5 | 1.4 | 1.1 | 0.8 | 0.6 |
+| 5 | 0.3 | 0.6 | 0.4 | 0.2 | 0.4 | 0.6 | 0.5 | 0.2 |
+
+By setting, PACTOR 4 is ahead of Data2G at 30 dB and at 15 dB, level with it at 20 dB (and at 25 dB on MPG; Data2G is ahead on MPP), and **behind Data2G at 10 dB on MPG and at 5 dB on both channels**. Against ARDOP Burst it
+is ahead at settings 30 to 10 dB except MPP at 25 dB, and behind it at 5 dB. The figures cannot be placed on the measured-S:N axis, so **no like-for-like claim is made**. N5TW's
+VARA HF figures at settings 20 and below agree with ours to about 20 % (the N5TW comparison in the stage file).
+
+## 5. Results by modem
+
+### Data2G 0.5.1
+
+Fastest on fading by setting, and level with ARDOP Burst at the same measured S:N. 420 of 420 delivered, all identical, connect 4-5 s. About 4.2-4.4 kbit/s at 23-24 dB on all three
+channels, 2.9-3.3 at 17-18 dB, 1.1-1.6 at 10-14 dB, 570-620 at about 5 dB and 270-350 at about 0 dB. It loses the least to fading (10-20 % against white noise at high S:N) and does not mind MPP
+at all (at 0 dB it is slightly faster on MPP, 353 against 286 on MPG). It needed `output_volume` -5.0: at -1.0 and -3.0 the IONOS level passed 1,200 mV p-p at MPG, S:N 0, so
+the first MPG group was stopped and redone. Relay.
+
+### ARDOP 1.0.3.587, Burst at 2400 Hz (development build)
+
+Second on fading by speed, with **420 of 420 delivered at about 3.4 kbit/s**. All 42 runs completed (180/180 at 50 KB, 240/240 at 5 KB, all identical), none reached the time box
+(longest run 36 min), no failed connections. A plateau of about 3.4-3.5 kbit/s at 19-22 dB (the Burst ceiling on white noise was about 5.5 kbit/s at 28.5 dB, so fading costs about a third there), 2.3-2.6 at
+15 dB, 0.8 at 6-7 dB, 380-470 at 2 dB and 165-200 at -2.7 dB. **Burst only runs at ARQ bandwidth 2400 Hz**; the 4-5 December legacy (2000 Hz) path was far slower
+(about 1.1 kbit/s at 24 dB) and was not tested on fading. Winlink Express sets the drive (80, here): the TNC ini setting did not apply. No relay. Development build 1.0.3.587, not published.
+
+### VARA HF 4.9.1
+
+420 of 420 delivered, all identical, connect 8 s in every run. 1.4-1.8 kbit/s at 23-25 dB, 0.8 at 13 dB, 0.5 at 9 dB, 0.2 at 5 dB, 0.1 at 2 dB.
+Speed depends on the **average S:N rather than the channel**, except MPP at high S:N (15-25 % lower at settings 30-20). It loses 45-55 % to fading at 17-25 dB. Compared with N5TW's 2020 VARA HF
+figures by setting, ours is within about 20 % at 20 dB and below and about 40-55 % lower at 25-30 dB (not diagnosed: payload size, VARA version and level are candidates; the stage file lists them).
+Relay (drops VARA's BUSY reports, which fading made it send every 30 s). Four MPP 5 KB runs (0005-0008) have no measured S:N and are to be repeated.
+
+### Mercury, development build 19947164
+
+349 of 350 messages reached were delivered, none corrupted; the 50 KB runs are time-box limited (17 of 18 ended `timeboxed` with 6-9 of 10 messages in 60 minutes), so its figures are what 60 minutes delivered. 0.7-0.8 kbit/s at
+22-23 dB, 0.4 at 8-9 dB, 0.1-0.2 at 3 dB and 40-55 bit/s at -2 to -3 dB; **its measured S:N is the lowest at every setting** (5-8 dB under the setting from 10 to 30 dB), a result of its lower `tx_gain_db`
+(-7.5/-8.0), so its by-setting position flatters it least. MPG is a little faster than MPM and MPP at 19-23 dB (838 against 744); otherwise the three channels agree. One run was recorded `dnc` by a false freeze alert (stage file). Development build; relay logging only.
+
+## 6. Fairness and limitations
+
+- **Four of seven modems.** ULTRA, Aether HF and ARDOP 1.0.2.9 have not run on fading yet. The table above is not the complete field.
+- **Two runs per point, one path, one direction.** Run-to-run spread is small for most modems (typically within 10 %), but a point is two sessions of 10 messages; differences under about 10 % are noise.
+- **Channel set differently.** Three modems ran with the channel set by the knob on firmware 2.03; ARDOP ran on firmware 2.06 with the channel set over USB. The tone checks agree in spread and fading rate, but a modem's results are
+  not a pure like for like with the channel's source of fading. A paired white-noise-against-fading check on 2.06 has not been done separately.
+- **Drive levels differ per modem** (section 2) and were chosen for the IONOS level limit, not to equalise power; measured S:N is the axis for that reason. The IONOS level was read by eye for three modems and logged only for ARDOP.
+- **Payload sizes change at 20/15 dB.** 50 KB runs are 4-8 times longer than 5 KB ones, so steps in a curve at that boundary (notably ARDOP's near 15 dB) can be the payload and not the channel.
+- **Development builds.** ARDOP 1.0.3.587 and Mercury 19947164 are not releases and may change.
+- **Relay.** VARA HF and Data2G ran through the bench relay, ARDOP and Mercury without a holding relay (section 2). The relay does not change the audio.
+- **PACTOR 4** is a labelled extrapolation (section 4), by setting, to +-10 %.
+- **Fading depth and rate over USB were left at 0** (the IONOS multipath profiles only), as in every earlier run.
+
+## 7. Data and reproducibility
+
+- Results and every incident: [results/7-fading.md](results/7-fading.md). Charts and the table behind them: `docs/charts/fading/` (`points.csv`), built by `scripts/fading_report_charts.py` from the archived campaigns
+  (`logs/archive/fade-*`: run sheets, run results, measured S:N). Campaign definitions: `runs/fade-*.toml` and the matrix. Measured S:N: `scripts/txlog_snr.py`. ARDOP's IONOS input level log: `levels.jsonl` in its campaign directories.
+- The white-noise reference speeds are `docs/charts/wgn/points.csv`; the extrapolated PACTOR 4 points are N5TW's, in `scripts/wgn_pactor_chart.py`.
+- Real logs, campaign data and partial files stay private (git-ignored); callsigns VA3ZTF and VE3XZQ appear in the logs.

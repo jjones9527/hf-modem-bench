@@ -1,0 +1,85 @@
+modem,channel,setting_db,payload,runs,snr_runs,snr_db_median,net_bps_median,net_bps_min,net_bps_max,delivered,attempted,outcomes
+Data2G 0.5.1,MPG,30,Text_50KB,2,2,23.44,4282,4254,4309,20,20,completed completed
+Data2G 0.5.1,MPG,25,Text_50KB,2,2,20.49,3966,3778,4155,20,20,completed completed
+Data2G 0.5.1,MPG,20,Text_50KB,2,2,17.50,2945,2859,3031,20,20,completed completed
+Data2G 0.5.1,MPG,15,Text_5KB,2,2,13.29,1261,1105,1417,20,20,completed completed
+Data2G 0.5.1,MPG,10,Text_5KB,2,2,9.90,1079,1066,1091,20,20,completed completed
+Data2G 0.5.1,MPG,5,Text_5KB,2,2,4.50,569,549,589,20,20,completed completed
+Data2G 0.5.1,MPG,0,Text_5KB,2,2,-0.68,286,274,297,20,20,completed completed
+Data2G 0.5.1,MPM,30,Text_50KB,2,2,24.36,4347,4336,4358,20,20,completed completed
+Data2G 0.5.1,MPM,25,Text_50KB,2,2,20.55,4285,4227,4342,20,20,completed completed
+Data2G 0.5.1,MPM,20,Text_50KB,2,2,17.59,3250,3234,3266,20,20,completed completed
+Data2G 0.5.1,MPM,15,Text_5KB,2,2,13.71,1416,1416,1416,20,20,completed completed
+Data2G 0.5.1,MPM,10,Text_5KB,2,2,10.23,1059,1056,1062,20,20,completed completed
+Data2G 0.5.1,MPM,5,Text_5KB,2,2,5.56,572,544,601,20,20,completed completed
+Data2G 0.5.1,MPM,0,Text_5KB,2,2,-0.17,312,274,349,20,20,completed completed
+Data2G 0.5.1,MPP,30,Text_50KB,2,2,23.70,4236,4228,4244,20,20,completed completed
+Data2G 0.5.1,MPP,25,Text_50KB,2,2,20.80,3875,3860,3891,20,20,completed completed
+Data2G 0.5.1,MPP,20,Text_50KB,2,2,17.82,3221,3216,3225,20,20,completed completed
+Data2G 0.5.1,MPP,15,Text_5KB,2,2,14.30,1567,1556,1577,20,20,completed completed
+Data2G 0.5.1,MPP,10,Text_5KB,2,2,10.16,1148,1136,1161,20,20,completed completed
+Data2G 0.5.1,MPP,5,Text_5KB,2,2,5.32,616,611,622,20,20,completed completed
+Data2G 0.5.1,MPP,0,Text_5KB,2,2,0.30,353,347,360,20,20,completed completed
+VARA HF 4.9.1,MPG,30,Text_50KB,2,2,23.41,1806,1765,1848,20,20,completed completed
+VARA HF 4.9.1,MPG,25,Text_50KB,2,2,20.51,1622,1606,1637,20,20,completed completed
+VARA HF 4.9.1,MPG,20,Text_50KB,2,2,16.62,1396,1389,1404,20,20,completed completed
+VARA HF 4.9.1,MPG,15,Text_5KB,2,2,12.92,796,768,824,20,20,completed completed
+VARA HF 4.9.1,MPG,10,Text_5KB,2,2,9.02,478,450,505,20,20,completed completed
+VARA HF 4.9.1,MPG,5,Text_5KB,2,2,5.31,209,205,214,20,20,completed completed
+VARA HF 4.9.1,MPG,0,Text_5KB,2,2,1.62,113,111,115,20,20,completed completed
+VARA HF 4.9.1,MPM,30,Text_50KB,2,2,24.27,1689,1685,1694,20,20,completed completed
+VARA HF 4.9.1,MPM,25,Text_50KB,2,2,21.41,1637,1569,1705,20,20,completed completed
+VARA HF 4.9.1,MPM,20,Text_50KB,2,2,17.38,1411,1408,1414,20,20,completed completed
+VARA HF 4.9.1,MPM,15,Text_5KB,2,2,13.21,772,770,775,20,20,completed completed
+VARA HF 4.9.1,MPM,10,Text_5KB,2,2,9.07,504,497,512,20,20,completed completed
+VARA HF 4.9.1,MPM,5,Text_5KB,2,2,5.62,239,215,264,20,20,completed completed
+VARA HF 4.9.1,MPM,0,Text_5KB,2,2,2.44,128,128,129,20,20,completed completed
+VARA HF 4.9.1,MPP,30,Text_50KB,2,2,24.65,1382,1363,1401,20,20,completed completed
+VARA HF 4.9.1,MPP,25,Text_50KB,2,2,21.48,1346,1345,1347,20,20,completed completed
+VARA HF 4.9.1,MPP,20,Text_50KB,2,2,17.49,1259,1221,1298,20,20,completed completed
+VARA HF 4.9.1,MPP,15,Text_5KB,2,1,12.97,773,762,783,20,20,completed completed
+VARA HF 4.9.1,MPP,10,Text_5KB,2,2,9.11,575,557,593,20,20,completed completed
+VARA HF 4.9.1,MPP,5,Text_5KB,2,1,5.93,233,220,247,20,20,completed completed
+VARA HF 4.9.1,MPP,0,Text_5KB,2,0,,136,136,136,20,20,completed completed
+Mercury 19947164,MPG,30,Text_50KB,2,2,22.62,838,838,838,18,18,timeboxed timeboxed
+Mercury 19947164,MPG,25,Text_50KB,2,2,19.11,792,745,838,17,17,timeboxed timeboxed
+Mercury 19947164,MPG,20,Text_50KB,2,2,14.78,723,701,745,16,17,timeboxed dnc
+Mercury 19947164,MPG,15,Text_5KB,2,2,7.90,387,374,401,20,20,completed completed
+Mercury 19947164,MPG,10,Text_5KB,2,2,3.40,182,164,201,20,20,completed completed
+Mercury 19947164,MPG,5,Text_5KB,2,2,-0.08,104,90,118,19,19,completed timeboxed
+Mercury 19947164,MPG,0,Text_5KB,2,2,-2.65,42,38,47,9,9,timeboxed timeboxed
+Mercury 19947164,MPM,30,Text_50KB,2,2,22.62,723,701,745,16,16,timeboxed timeboxed
+Mercury 19947164,MPM,25,Text_50KB,2,2,19.51,745,744,745,16,16,timeboxed timeboxed
+Mercury 19947164,MPM,20,Text_50KB,2,2,15.16,606,561,652,13,13,timeboxed timeboxed
+Mercury 19947164,MPM,15,Text_5KB,2,2,8.70,361,334,388,20,20,completed completed
+Mercury 19947164,MPM,10,Text_5KB,2,2,3.10,159,144,174,20,20,completed completed
+Mercury 19947164,MPM,5,Text_5KB,2,2,0.63,114,108,121,20,20,completed completed
+Mercury 19947164,MPM,0,Text_5KB,2,1,-2.25,47,38,56,10,10,timeboxed timeboxed
+Mercury 19947164,MPP,30,Text_50KB,2,2,22.50,744,744,744,16,16,timeboxed timeboxed
+Mercury 19947164,MPP,25,Text_50KB,2,2,19.46,698,652,745,15,15,timeboxed timeboxed
+Mercury 19947164,MPP,20,Text_50KB,2,2,14.45,558,558,558,12,12,timeboxed timeboxed
+Mercury 19947164,MPP,15,Text_5KB,2,2,8.43,370,304,436,20,20,completed completed
+Mercury 19947164,MPP,10,Text_5KB,2,2,3.30,167,152,182,20,20,completed completed
+Mercury 19947164,MPP,5,Text_5KB,2,2,1.15,127,123,132,20,20,completed completed
+Mercury 19947164,MPP,0,Text_5KB,2,2,-2.10,56,56,56,12,12,timeboxed timeboxed
+ARDOP 1.0.3.587 Burst,MPG,30,Text_50KB,2,2,21.86,3454,3417,3491,20,20,completed completed
+ARDOP 1.0.3.587 Burst,MPG,25,Text_50KB,2,2,18.69,3405,3403,3407,20,20,completed completed
+ARDOP 1.0.3.587 Burst,MPG,20,Text_50KB,2,2,15.16,2511,2378,2643,20,20,completed completed
+ARDOP 1.0.3.587 Burst,MPG,15,Text_5KB,2,2,11.16,1115,1060,1170,20,20,completed completed
+ARDOP 1.0.3.587 Burst,MPG,10,Text_5KB,2,2,6.11,796,776,815,20,20,completed completed
+ARDOP 1.0.3.587 Burst,MPG,5,Text_5KB,2,2,1.79,379,357,402,20,20,completed completed
+ARDOP 1.0.3.587 Burst,MPG,0,Text_5KB,2,2,-2.70,171,165,177,20,20,completed completed
+ARDOP 1.0.3.587 Burst,MPM,30,Text_50KB,2,2,22.45,3373,3237,3510,20,20,completed completed
+ARDOP 1.0.3.587 Burst,MPM,25,Text_50KB,2,2,18.93,3464,3459,3470,20,20,completed completed
+ARDOP 1.0.3.587 Burst,MPM,20,Text_50KB,2,2,15.38,2405,2375,2435,20,20,completed completed
+ARDOP 1.0.3.587 Burst,MPM,15,Text_5KB,2,2,11.43,1316,1277,1354,20,20,completed completed
+ARDOP 1.0.3.587 Burst,MPM,10,Text_5KB,2,2,6.63,810,801,819,20,20,completed completed
+ARDOP 1.0.3.587 Burst,MPM,5,Text_5KB,2,2,2.19,387,355,418,20,20,completed completed
+ARDOP 1.0.3.587 Burst,MPM,0,Text_5KB,2,2,-2.61,188,174,201,20,20,completed completed
+ARDOP 1.0.3.587 Burst,MPP,30,Text_50KB,2,2,22.21,3446,3396,3495,20,20,completed completed
+ARDOP 1.0.3.587 Burst,MPP,25,Text_50KB,2,2,19.05,3470,3434,3506,20,20,completed completed
+ARDOP 1.0.3.587 Burst,MPP,20,Text_50KB,2,2,15.44,2291,2259,2323,20,20,completed completed
+ARDOP 1.0.3.587 Burst,MPP,15,Text_5KB,2,2,10.96,1359,1305,1413,20,20,completed completed
+ARDOP 1.0.3.587 Burst,MPP,10,Text_5KB,2,2,6.70,766,754,778,20,20,completed completed
+ARDOP 1.0.3.587 Burst,MPP,5,Text_5KB,2,2,2.17,472,466,477,20,20,completed completed
+ARDOP 1.0.3.587 Burst,MPP,0,Text_5KB,2,2,-2.52,189,183,195,20,20,completed completed
