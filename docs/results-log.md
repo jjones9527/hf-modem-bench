@@ -44,6 +44,6 @@ Split by stage on 27 Nov 2026, so a session reads only the stage it needs. Secti
 | Stage 4b: ARDOP 1.0.3.587 development build, white noise | [4b-ardop-1.0.3.587.md](results/4b-ardop-1.0.3.587.md) | Stage 4b |
 | Stage 5: ULTRA 0.6.2 (paused), 5b: 0.6.4.5 re-test, 5c: 0.6.4.5 sweeps | [5-ultra.md](results/5-ultra.md) | Stage 5, 5b, 5c |
 | Stage 6: Aether HF; Modem73; white-noise stage complete | [6-aether-modem73-wgn-complete.md](results/6-aether-modem73-wgn-complete.md) | Stage 6; Modem73 2.5.0; White-noise stage complete |
-| Stage 7: fading (MPG, MPM, MPP) | [7-fading.md](results/7-fading.md) | Stage 7; VARA HF, Data2G and Mercury dev build 19947164 on fading channels |
+| Stage 7: fading (MPG, MPM, MPP) | [7-fading.md](results/7-fading.md) | Stage 7; VARA HF, Data2G, Mercury dev build 19947164 and ARDOP 1.0.3.587 Burst on fading channels |
 
 **Adding an entry:** append it to the file of the stage in progress (now [results/7-fading.md](results/7-fading.md)). When a new stage starts, create the next numbered file and add its row here.

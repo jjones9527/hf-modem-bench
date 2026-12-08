@@ -298,3 +298,83 @@ software modems only.
 - **No measured S:N or run-to-run spread** in the paper, so a PACTOR 4 curve can't be put on our measured axis. We have not compared Data2G, Mercury, Aether HF or ARDOP with it on fading.
 
 **ARDOP 2000** (not compared on this axis): N5TW has about 1.4 kbit/s on WGN at 30 dB, 0.3 at 15 and about 0.1 at 5; ours (1.0.2.9) measured 1,259 bit/s at 21.9 dB measured. Plausible, not checked in detail.
+
+### ARDOP 1.0.3.587 Burst on fading channels, MPG, MPM and MPP (7-8 Dec 2026)
+
+**Set-up.** ARDOP 1.0.3.587 development build, Winlink Express 1.8.6.5, ARDOP Burst at 2400 Hz bandwidth, no
+relay (ARDOP is not a VARA-protocol modem). **Drive Level 80, set in `RMS Express.ini`** at both stations
+(Express writes it to the TNC at connect; see the Decisions row of 7 Dec). The 6 Dec WGN sweeps ran at 90,
+so the drive differs from the white-noise stage; measured S:N is the axis. One-way, station 2 to 1, 10 messages
+per run, 60-minute time box, 2 runs per setting. **The channel was set over USB** (IONOS firmware 2.06, knob
+left on WGN); the three profiles are in one campaign per payload, in random order.
+Tone check 7 Dec before the campaigns (`ionos_fadetest.py`): `WGN:40` spread 0.0 dB; MPG 11.4 dB, 0.32
+crossings/s; MPM 13.8 dB, 0.74/s; MPP 13.4 dB, 1.74/s. The IONOS input level was logged at 1 Hz
+(`levels.jsonl`).
+
+Campaigns (UTC): `fade-ardop587-50k` (18 runs, Text_50KB, S:N 30/25/20) 7 Dec 12:19 to 18:57,
+`fade-ardop587-5k` (24 runs, Text_5KB, S:N 15/10/5/0) 7 Dec 18:58 to 8 Dec 02:22. Measured data S:N per run
+(`scripts/txlog_snr.py` with `txcrest-20261207-1219.jsonl` and the 20 hourly `listen-20261207-1219-*.json`
+recordings, which cover every run and its after-run gap) and net bit/s (per-message median transfer rate in
+brackets), run 1 / run 2 at each setting:
+
+| IONOS S:N | Payload | MPG measured S:N | MPG net bit/s | MPM measured S:N | MPM net bit/s | MPP measured S:N | MPP net bit/s |
+|---|---|---|---|---|---|---|---|
+| 30 | 50 KB | 21.4 / 22.3 dB | 3,491 (3,856) / 3,417 (3,497) | 22.5 / 22.4 | 3,510 (3,922) / 3,237 (3,481) | 22.2 / 22.2 | 3,495 (3,991) / 3,396 (3,833) |
+| 25 | 50 KB | 18.6 / 18.8 | 3,407 (3,571) / 3,403 (3,689) | 18.8 / 19.1 | 3,470 (3,769) / 3,459 (3,706) | 19.1 / 19.0 | 3,434 (3,729) / 3,506 (3,811) |
+| 20 | 50 KB | 15.2 / 15.2 | 2,643 (2,823) / 2,378 (2,528) | 15.4 / 15.4 | 2,435 (2,614) / 2,375 (2,634) | 15.4 / 15.5 | 2,259 (2,289) / 2,323 (2,401) |
+| 15 | 5 KB | 11.6 / 10.7 | 1,060 (1,600) / 1,170 (1,639) | 11.0 / 11.8 | 1,277 (1,895) / 1,354 (1,639) | 11.1 / 10.8 | 1,413 (1,714) / 1,305 (1,712) |
+| 10 | 5 KB | 6.1 / 6.1 | 815 (936) / 776 (828) | 6.7 / 6.6 | 801 (1,110) / 819 (1,000) | 6.7 / 6.7 | 778 (913) / 754 (986) |
+| 5 | 5 KB | 2.0 / 1.6 | 402 (538) / 357 (518) | 1.9 / 2.5 | 418 (564) / 355 (450) | 2.3 / 2.0 | 466 (644) / 477 (626) |
+| 0 | 5 KB | -2.7 / -2.7 | 177 (236) / 165 (224) | -2.7 / -2.5 | 201 (280) / 174 (196) | -2.5 / -2.6 | 183 (217) / 195 (229) |
+
+**Delivered: 420 of 420 messages, all attachments identical** (50 KB 180/180, net 3,001 bit/s over 337 min of
+sessions; 5 KB 240/240, net 399 bit/s over 361 min). All 42 runs `completed` with 10 of 10 delivered, no time
+box reached (longest run 2,178 s), no `dnc`, no re-run. Connect 4-12 s on the 50 KB runs and 4-33 s on the
+5 KB runs. Every run has a measured S:N; the recorder had no gap.
+
+**Input level (IONOS `INPUT_MVPP`, per-run peak from `levels.jsonl`; limit 1,200 mV p-p, warning at 1,100).**
+No run warned or went over. 50 KB: MPG 650-805 mV p-p, MPM 683-758, MPP 701-748. 5 KB: MPG 687-867, MPM 714-833,
+MPP 707-811. Highest at S:N 0 on MPG (867 and 864) and MPM (833 and 761); MPP at 0 794 and 791. Peaks grow as S:N falls
+(5 KB MPG 15: 769-830, 10: 687-787, 5: 792-840, 0: 864-867). Drive 80 therefore leaves 330 mV p-p or more of headroom.
+
+- **Measured S:N is 2.5-8 dB under the setting**: about 8 dB at 30, 6 at 25, 5 at 20, 4 at 15, 3.5 at 10, 3 at 5
+  and 2.6 at 0. The three channels agree within about 1 dB at each setting (the widest: MPG 21.4 against 22.5
+  at 30, and 11.6 against 10.7 at 15).
+- **The channel hardly matters at 25 dB and 30 dB**: net is 3,237-3,510 bit/s on all three, within 8 % of each
+  other with no consistent order. At setting 20 MPP is 2,259 and 2,323 against MPG 2,643 and 2,378 and MPM 2,435 and 2,375, a
+  difference of 2-14 % (one pair of runs each). At 5 KB the three channels are within run-to-run spread with no
+  consistent order (MPP 1,305-1,413 against MPG 1,060-1,170 at setting 15 is the largest gap).
+- **Speed runs from about 3.5 kbit/s at 22 dB to 165-201 bit/s at -2.5 to -2.7 dB** measured.
+  The 5 KB figures carry a fixed cost (session setup and 10 messages in 5 KB) and the per-message median
+  runs 10-50 % above net.
+
+**Against VARA HF, Data2G and Mercury at matching measured S:N** (net bit/s, the figures above in this file; the
+drive differs for each modem: VARA ALC -3, Data2G output volume -5.0, Mercury `tx_gain_db` -7.5 / -8.0, ARDOP drive
+80, so use measured S:N and not the setting; the three channels are pooled, ranges are runs; each is one pair of
+runs, so read it as order of magnitude):
+
+| About (measured dB) | ARDOP 587 Burst | VARA HF | Data2G | Mercury |
+|---|---|---|---|---|
+| 22-24 | 3,237-3,510 at 21.4-22.5 | 1,363-1,848 at 23.4-24.7 | 4,228-4,358 at 22.9-24.5 | 701-838 at 22.4-22.7 |
+| 15-17 | 2,259-2,643 at 15.2-15.5 | 1,221-1,414 at 16.4-17.6 | 2,859-3,266 at 17.3-17.9 | 558-745 at 13.6-15.3 |
+| 9-14 | 1,060-1,413 at 10.7-11.8 | 762-824 at 12.6-13.3 | 1,105-1,577 at 13.1-14.6 | 304-436 at 8.1-8.7 |
+| 6-10 | 754-819 at 6.1-6.7 | 450-593 at 9.0-9.2 | 1,056-1,161 at 9.8-10.4 | 144-201 at 3.0-3.7 |
+| 2-5 | 355-477 at 1.6-2.5 | 205-264 at 5.3-5.8 | 544-622 at 4.2-5.8 | 90-132 at 0.3-1.2 |
+| about 0 | 165-201 at -2.7 to -2.5 | 111-136 at 1.6-2.6 | 274-360 at -0.7 to 0.5 | 38-56 at -2.0 to -2.9 |
+
+ARDOP Burst is faster than VARA HF and Mercury at every row, by about 2 x at 22 dB and 1.7-2.0 x at 15 dB, and
+by more at the bottom (about 3-4 x VARA and Mercury at 2 dB, where it also measures lower in S:N than VARA
+at its setting 0). It is slower than Data2G: by about 20 % at 22 dB, 15-30 % at 15-17 dB
+(Data2G 2 dB higher in measured S:N), about level at 9-14 dB (1,060-1,413 against 1,105-1,577, Data2G 2-3 dB higher), and
+behind by about 30 % at 6-10 dB (754-819 against 1,056-1,161, Data2G 3-4 dB higher). At 2-5 dB and at about 0 dB Data2G is ahead too, with 2-3 dB more measured S:N
+(0 dB row: 274-360 at -0.7 to 0.5 dB against ARDOP 165-201 at -2.7 to -2.5). The rows do not put the two at one S:N, so the
+by-row ratios overstate Data2G's lead per dB; the data cannot say by how much.
+
+**Incidents.**
+- **Run 5 of `fade-ardop587-5k` listed 9 per-message receive rates, not 10.** All 10 messages were delivered and identical;
+  `MKMD0J5NUGP5` has a receive window of 0 s (start and end both 20:43:32), so it has no receive-side rate.
+  Net bit/s is bytes over session and is not affected.
+- **`(ui call returned COMError)` at every run start** (42 of 42): the known UI timeout when the runner
+  prepares Winlink Express. Harmless, the run proceeded and queued its 10 messages each time.
+- No dnc, stall, cut, corrupted or `not_reached`. Raw data in `logs/archive/fade-ardop587-50k` and `-5k`
+  (run sheets, manifests, `snr.csv`, `levels.jsonl`, console), the recordings in `logs/archive/listen` and `logs/archive/peaks`, and both stations' logs in `logs/archive/winlink`.
