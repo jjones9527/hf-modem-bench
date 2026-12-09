@@ -1,0 +1,33 @@
+# Stage 7 fading: ULTRA 0.6.4.5-pre-alpha development build (D4: label every result), --tx-drive 0.35, through the bench relay (-Relay),
+# one-way station 2 (VE3XZQ) -> station 1 (VA3ZTF): ULTRA rejects a call from its own callsign. IONOS firmware 2.06, channel set over USB
+# (knob on WGN), tone check first (ionos_fadetest.py), IONOS input level logged to levels.jsonl.
+# N5TW sweep plus MPM, S:N 30-0: 50 KB at 30-20, 5 KB at 15-0, 2 runs each, 60-min time box. Measured S:N is the axis.
+[campaign]
+name = "fade-ultra645-50k"
+stage = "fading"
+replicates = 2
+profiles = ["MPG", "MPM", "MPP"]
+snr_db = [30, 25, 20]
+order = "blocked-random"
+order_seed = 80
+abort_minutes = 90
+abort_retries = 3
+time_box_minutes = 60
+
+[ionos]
+bandwidth_hz = 3000
+multipaths = 2
+
+[payload]
+file = "Text_50KB"
+bytes = 51200
+sha256 = "3ec10a0b30de0039bb0b949d7e160a5d4625c03ba2f245a60785d3973e0279f9"
+messages = 10
+
+[[modems]]
+name = "ULTRA"
+version = "0.6.4.5"
+bandwidth_hz = 2750
+
+[[impairments]]
+name = "none"

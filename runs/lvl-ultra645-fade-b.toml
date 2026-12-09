@@ -1,0 +1,32 @@
+# b: --tx-drive 0.22 (4 dB under 0.35). At 0.35 the IONOS input peaked at 1,343 mV p-p on MPM at S:N 0 (campaign lvl-ultra645-fade, run 0001, levels.jsonl), over the 1,200 limit (D5); the fade gain peaks raise the reading.
+# ULTRA 0.6.4.5 level check on the fading channels (--tx-drive 0.35, relay, station 2 VE3XZQ): S:N 0, MPG/MPM/MPP, 3 x Text_5KB each, operator on the IONOS Lvl
+# (limit 1,200 mV p-p, D5). Channel set over USB (firmware 2.06).
+[campaign]
+name = "lvl-ultra645-fade-b"
+stage = "fading"
+replicates = 1
+profiles = ["MPG", "MPM", "MPP"]
+snr_db = [0]
+order = "blocked-random"
+order_seed = 73
+abort_minutes = 90
+abort_retries = 3
+time_box_minutes = 30
+
+[ionos]
+bandwidth_hz = 3000
+multipaths = 2
+
+[payload]
+file = "Text_5KB"
+bytes = 5120
+sha256 = "85741279e9a689624407e58e599340c048a72fdd56c9695345c6a1ac827384d4"
+messages = 3
+
+[[modems]]
+name = "ULTRA"
+version = "0.6.4.5"
+bandwidth_hz = 2750
+
+[[impairments]]
+name = "none"
