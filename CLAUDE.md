@@ -21,7 +21,7 @@ Read these instead of the whole history:
 | Bench-machine scripts | `scripts/windows/README.md` |
 | Published results | `docs/wgn-report.md` (white noise) |
 
-As of 8 Dec 2026: white-noise stage complete for five modems. Fading (MPG/MPM/MPP, N5TW sweep) done for VARA HF and Data2G (420/420 each), the Mercury dev build 19947164 (349/350 reached messages delivered, 60-minute time box; measured S:N done) and ARDOP 1.0.3.587 Burst (drive 80; 420/420 delivered identical, 50 KB and 5 KB); still to run on HF: ULTRA 0.6.4.5 (needs VE3XZQ at station 2 and the relay), Aether HF, ARDOP 1.0.2.9, and VARA HF MPP 5 KB runs 0005-0008 (`fade-vara-mpp-5k`) to re-run. FM stage (VARA FM, Loki FM platform tests) paused; plan in `docs/fm-test-plan.md`. Update this line when the stage changes.
+As of 9 Dec 2026: white-noise stage complete for five modems. Fading (MPG/MPM/MPP, N5TW sweep) done for VARA HF and Data2G (420/420 each), the Mercury dev build 19947164 (349/350 reached messages delivered, 60-minute time box; measured S:N done), ARDOP 1.0.3.587 Burst (drive 80; 420/420 delivered identical, 50 KB and 5 KB) and ULTRA 0.6.4.5 (dev build, relay, tx-drive 0.22; 188/420 delivered identical: MPG 90, MPM 84, MPP 14 of 140, nothing at the 5 and 0 dB settings); still to run on HF: Aether HF, ARDOP 1.0.2.9, and VARA HF MPP 5 KB runs 0005-0008 (`fade-vara-mpp-5k`) to re-run. FM stage (VARA FM, Loki FM platform tests) paused; plan in `docs/fm-test-plan.md`. Update this line when the stage changes.
 
 ## Rules that are easy to get wrong
 

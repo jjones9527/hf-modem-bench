@@ -395,3 +395,71 @@ measured S:N, not the IONOS setting, is the axis.
   prepares Winlink Express. Harmless, the run proceeded and queued its 10 messages each time.
 - No dnc, stall, cut, corrupted or `not_reached`. Raw data in `logs/archive/fade-ardop587-50k` and `-5k`
   (run sheets, manifests, `snr.csv`, `levels.jsonl`, console), the recordings in `logs/archive/listen` and `logs/archive/peaks`, and both stations' logs in `logs/archive/winlink`.
+
+### ULTRA 0.6.4.5 (development build) on fading channels, MPG, MPM and MPP (9 Dec 2026)
+
+**Set-up.** ProjectUltra `ultra_tnc` 0.6.4.5-pre-alpha, **development build, labelled as such (D4)**, `ultra_tnc.exe` sha256 `db30fb2f…a869`
+(`restarts.log`), Winlink Express 1.8.6.5 as "Vara HF P2P" **through the bench relay** (`-Relay`; it holds Express's 5-minute P2P timer
+DISCONNECT and drops BUSY; ULTRA is a VARA-protocol modem here, so label every result). One-way, **station 2 (VE3XZQ) to station 1 (VA3ZTF)**: ULTRA rejects a call from
+its own callsign, so station 2's Winlink callsign is VE3XZQ. 10 messages per run, 60-minute time box, 2 runs per setting, three channels in one
+campaign per payload in random order. **The channel was set over USB** (IONOS firmware 2.06, knob on WGN).
+**`--tx-drive` 0.22 (the WGN stage used 0.35)**, changed for fading only, recorded in the Decisions table: the level check
+`lvl-ultra645-fade` at 0.35 peaked **1,343 mV p-p on MPM at S:N 0** (limit 1,200; the run also warned at 1,178), and `lvl-ultra645-fade-b` at 0.22 peaked **855 mV p-p on MPP at S:N 0**.
+Both level checks were three-message runs that ended `dnc` 0/3 (nothing is expected to deliver at 0 dB on MPM or MPP); the second run of each stopped before starting because
+station 2's Outbox still held that run's three unsent messages ("Outbox has 3 message(s) not from this run's import", the console shows no recovery step in the level-check campaigns). The same
+guard stopped the first start of `fade-ultra645-50k` at 01:35 UTC (the leftover messages of `lvl-ultra645-fade-b-0001`); the Outbox was cleared and the campaign started again at 02:06 UTC. Nothing was sent in the aborted start.
+**Tone check 9 Dec before the campaigns (`ionos_fadetest.py`): MPG 16.1 dB spread, 0.16 crossings/s; MPM 14.4 dB, 0.58/s; MPP 15.3 dB, 1.58/s.**
+The IONOS input level was logged at 1 Hz (`levels.jsonl`).
+
+Campaigns (UTC): `fade-ultra645-50k` (18 runs, Text_50KB, S:N 30/25/20) 9 Dec 02:08 to 12:46, `fade-ultra645-5k` (24 runs, Text_5KB, S:N 15/10/5/0)
+9 Dec 12:53 to 22:44. Measured data S:N per run (`scripts/txlog_snr.py` with `txcrest-20261209-0135.jsonl` / `-1251.jsonl` and the eight 150-minute
+`listen-20261209-0135-*.json` recordings), net bit/s (per-message median transfer rate in brackets), run 1 / run 2 at each setting
+(`n/r` = not recorded; `dnc 4/10` = 4 of 10 delivered, then the session ended):
+
+| IONOS S:N | Payload | MPG measured S:N | MPG net bit/s | MPM measured S:N | MPM net bit/s | MPP measured S:N | MPP net bit/s |
+|---|---|---|---|---|---|---|---|
+| 30 | 50 KB | 18.4 / 18.4 dB | 1,984 (2,264) / 1,857 (2,093) | 20.3 / 20.1 | 1,493 (1,621) / 1,493 (1,688) | 21.1 / 20.5 | dnc 0/10 / dnc 0/10 |
+| 25 | 50 KB | 16.1 / 15.7 | 1,593 (1,781) / 1,547 (1,726) | 17.1 / 16.9 | 1,399 (1,544) / 1,419 (1,585) | 17.1 / 17.3 | dnc 0/10 / dnc 0/10 |
+| 20 | 50 KB | 12.1 / 12.4 | 1,222 (1,319) / 1,175 (1,280) | 12.6 / 12.7 | 1,064 (1,166) / 1,137 (1,264) | 12.9 / 13.0 | dnc 0/10 / dnc 0/10 |
+| 15 | 5 KB | 7.0 / 8.0 | 450 (616) / 440 (591) | 8.4 / 8.4 | 249 (463) / 177 (402) | n/r / 9.0 | 119 (158) / dnc 4/10, 63 (114) |
+| 10 | 5 KB | 3.3 / 6.2 | 148 (189) / dnc 0/10 | 4.1 / 4.7 | dnc 4/10, 52 (124) / dnc 0/10 | 5.6 / 5.3 | dnc 0/10 / dnc 0/10 |
+| 5 | 5 KB | 0.6 / -0.1 | dnc 0/10 / dnc 0/10 | 1.3 / 0.9 | dnc 0/10 / dnc 0/10 | 0.8 / 0.9 | dnc 0/10 / dnc 0/10 |
+| 0 | 5 KB | -3.6 / -4.9 | dnc 0/10 / dnc 0/10 | n/r / -4.0 | dnc 0/10 / dnc 0/10 | -4.2 / -4.0 | dnc 0/10 / dnc 0/10 |
+
+**Delivered, per channel (10 messages per run, 14 runs a channel): MPG 90 of 140, MPM 84 of 140, MPP 14 of 140; 188 of 420 in all, every delivered attachment identical**
+(50 KB 120/120, 5 KB 68/68 checked against `payloads/`). 50 KB: MPG 6/6 runs and MPM 6/6 completed (60/60 messages each), **MPP 0/6, nothing delivered at S:N 30, 25 or 20**
+(measured 12.9-21.1 dB). 5 KB: MPG 3 of 8 runs completed (both at 15, one of two at 10), MPM 2 of 8 (both at 15) plus one partial (4/10 at 10), MPP 1 of 8 (one of two at 15)
+plus one partial (4/10 at 15). **Nothing delivered at S:N 5 or 0 on any channel** (measured -4.9 to 1.3 dB). In all 18 runs completed and 24 ended `dnc`
+(6 of 18 at 50 KB, 18 of 24 at 5 KB; 2 partial). No time box was reached (longest run 3,170 s), no corrupted message, no re-run. Connect 16-44 s at 50 KB, 18-185 s at 5 KB.
+Sessions 571 min (50 KB) and 483 min (5 KB); net over all sessions 1,183 and 85 bit/s.
+
+**Input level (IONOS `INPUT_MVPP`, per-run peak from `levels.jsonl`; limit 1,200 mV p-p, warning at 1,100).** No run warned or went over. 50 KB: MPG 813-847, MPM 713-845, MPP 749-894 mV p-p.
+5 KB: MPG 717-859, MPM 763-899, MPP 694-830. Drive 0.22 leaves 300 mV p-p or more of headroom.
+
+- **Measured S:N is 9-12 dB under the setting at 30** (18.4-21.1 dB), 8-9 dB at 25, 7-8 at 20, 6-8 at 15, 4-7 at 10, 4-5 at 5 and 4-5 at 0 (measured -3.6 to -4.9 dB): ULTRA's drive 0.22 is the lowest of the modems tested, so measured S:N, not the setting, is the axis. The channels agree within about 3 dB at a setting (MPG is the lowest at 50 KB: 18.4 against 20.3 and 21.1 at 30).
+- **MPP never worked at 50 KB.** All six runs connected (16-19 s), the first message started sending, and the link dropped 14-17 minutes after the start (checked in the Winlink log for run 0009) with the Winlink log showing "Vara TNC reported disconnection" and no message delivered.
+  Measured 12.9-21.1 dB on a channel where every other modem delivered 100 %. MPP delivered at 5 KB only at setting 15 (9 dB), and not on the second run.
+- **MPG is faster than MPM at the same measured S:N**, about 30 % at 50 KB (1,920 bit/s median at 18.4 dB on MPG against about 1,450 interpolated on MPM) and about twofold at 5 KB, 15 dB setting (445 against 213 at 7.5-8.4 dB).
+- **Floor.** On MPG, delivery down to a measured 7 dB (both runs) and one of two at 3.3 dB (the other, at 6.2 dB, `dnc`); on MPM down to 8.4 dB (both), partial at 4.1 dB, nothing at 4.7 dB and below. The WGN floor was 0.7-1.0 dB to 3.4 dB.
+- **Speed**: 1.9-2.0 kbit/s (MPG) and 1.5 (MPM) at 18-20 dB measured, 1.2 and 1.1 at 12.5 dB, 440-450 bit/s at 7 dB on MPG. The 5 KB figures carry a fixed cost (session setup, 10 messages in 5 KB; the per-message median runs 30-130 % above net) and the net figures at 5 KB are low.
+
+**Against the other modems at the same measured S:N** (ULTRA's net over the other modem's, the other interpolated log-linearly between its own median points on the same channel, no extrapolation;
+50 KB and 5 KB points together, `docs/charts/fading/points.csv`):
+
+| ULTRA measured S:N (channel) | ULTRA net bit/s | ULTRA / Data2G | ULTRA / ARDOP 587 | ULTRA / VARA HF | ULTRA / Mercury |
+|---|---|---|---|---|---|
+| 18.4 dB (MPG) | 1,920 | 0.59 | 0.58 | 1.28 | 2.46 |
+| 12.2 dB (MPG) | 1,198 | 1.00 | 0.86 | 1.65 | 2.09 |
+| 7.5 dB (MPG, 5 KB) | 445 | 0.55 | 0.51 | 1.31 | 1.23 |
+| 20.2 dB (MPM) | 1,493 | 0.36 | 0.44 | 0.95 | 2.02 |
+| 12.7 dB (MPM) | 1,101 | 0.85 | 0.69 | 1.51 | 2.22 |
+| 8.4 dB (MPM, 5 KB) | 213 | 0.26 | 0.22 | 0.49 | 0.62 |
+
+At 12-20 dB (50 KB) ULTRA is about 0.4-1.0 times Data2G, 0.4-0.9 times ARDOP Burst, 0.95-1.65 times VARA HF and about 2-2.5 times Mercury; at 8.4 dB on MPM (5 KB) it is **slower than all four**.
+
+**Incidents.**
+- **`lvl-ultra645-fade-0001` / `-b-0001` left their three messages in station 2's Outbox**, which refused run 0002 of each level check ("not from this run's import"); the first start of `fade-ultra645-50k` (01:35 UTC) was refused for the same reason and restarted at 02:06 (see Set-up). `--recover` ran in both fading campaigns (24 recoveries, all `ok`, each clearing both Outboxes, quarantining 0 or 1 partial message and restarting Winlink Express; both ULTRA TNCs were restarted about 25 times, `restarts.log`).
+- **24 `dnc` runs**, each with 0 or 4 messages delivered. Typical 5 KB pattern (run 1, MPM 5): connect at 12:53:23, the first batch of two messages starts sending at 12:55:07, the TNC reports a disconnection at 13:05:41 (12.3 minutes), nothing delivered.
+- **Two runs have no measured S:N**: `fade-ultra645-5k-0023` (MPM 0, run 1) and `-0024` (MPP 15, run 1, **completed**, 119 bit/s) ran after the last `listen` chunk closed at 21:35 UTC. Run 0024's speed is on the table without an S:N; run 0021 at the same setting and channel measured 9.0 dB.
+- **`(ui call returned COMError)` at every run start** (known UI timeout, harmless). The campaign TOML headers still say `--tx-drive 0.35`; the TNC ran 0.22 in both (`restarts.log`, `drive.txt`).
+- No corrupted, stalled or cut message that was delivered. Raw data in `logs/archive/fade-ultra645-50k` and `-5k` (run sheets, manifests, `snr.csv`, `levels.jsonl`, console, relay state), `logs/archive/lvl-ultra645-fade*`, the recordings in `logs/archive/listen` and `logs/archive/peaks`, the relay log in `logs/archive/relay`, ULTRA's TNC logs in `logs/archive/ultra`, and both stations' logs in `logs/archive/winlink`.

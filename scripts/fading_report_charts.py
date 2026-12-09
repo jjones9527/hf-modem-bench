@@ -7,6 +7,8 @@ Modems and the campaigns that count (superseded and invalid ones are left out):
   Data2G 0.5.1         fade-data2g-mpg-{50k,5k}-v2, fade-data2g-{mpm,mpp}-{50k,5k}   (MPG v1 superseded: level over the limit)
   Mercury 19947164     fade-mercuryv2-{mpg,mpm,mpp}-{50k,5k}
   ARDOP 1.0.3.587      fade-ardop587-{50k,5k}   (Burst, 2400 Hz, drive 80; one campaign, three channels)
+  ULTRA 0.6.4.5        fade-ultra645-{50k,5k}   (development build, bench relay, tx-drive 0.22; one campaign, three channels;
+                       runs that delivered nothing (net 0, dnc) are in points.csv but not on the log-scale charts)
 
 Runs with no measured S:N (recorder gaps) are left off the S:N axis and counted in points.csv notes.
 Net bit/s is the whole session (message bytes x 8 over connect to disconnect); Mercury's 50 KB runs are time-box
@@ -35,8 +37,9 @@ ARCH = ROOT / "logs" / "archive"
 OUT = ROOT / "docs" / "charts" / "fading"
 CH = ("MPG", "MPM", "MPP")
 CH_LABEL = {"MPG": "MPG (good)", "MPM": "MPM (moderate)", "MPP": "MPP (poor)"}
-COL = {"Data2G 0.5.1": "#1baf7a", "VARA HF 4.9.1": "#eb6834", "Mercury 19947164": "#7a3b8f", "ARDOP 1.0.3.587 Burst": "#e87ba4"}
-MARK = {"Data2G 0.5.1": "o", "VARA HF 4.9.1": "s", "Mercury 19947164": "^", "ARDOP 1.0.3.587 Burst": "D"}
+COL = {"Data2G 0.5.1": "#1baf7a", "VARA HF 4.9.1": "#eb6834", "Mercury 19947164": "#7a3b8f", "ARDOP 1.0.3.587 Burst": "#e87ba4",
+       "ULTRA 0.6.4.5": "#b8860b"}
+MARK = {"Data2G 0.5.1": "o", "VARA HF 4.9.1": "s", "Mercury 19947164": "^", "ARDOP 1.0.3.587 Burst": "D", "ULTRA 0.6.4.5": "v"}
 
 
 def campaigns():
@@ -49,6 +52,7 @@ def campaigns():
             out.append(("Mercury 19947164", f"fade-mercuryv2-{ch}-{pay}"))
     for pay in ("50k", "5k"):
         out.append(("ARDOP 1.0.3.587 Burst", f"fade-ardop587-{pay}"))
+        out.append(("ULTRA 0.6.4.5", f"fade-ultra645-{pay}"))
     return out
 
 
@@ -82,7 +86,7 @@ def by_setting(pts, modem, ch):
     """{setting: (median S:N or None, median net, [nets], payload)} for one modem and channel."""
     g = defaultdict(list)
     for p in pts:
-        if p["modem"] == modem and p["channel"] == ch:
+        if p["modem"] == modem and p["channel"] == ch and p["net_bps"] > 0:  # a run that delivered nothing has no speed (log axis)
             g[p["setting"]].append(p)
     out = {}
     for s, ps in g.items():
@@ -130,15 +134,15 @@ def chart_net(pts, modems, save):
         ax.set_xlabel("Measured S:N at the receiver (dB, 3 kHz)", color=INK2, fontsize=8.5)
     axes[0].set_ylabel("Net speed (bit/s), whole session", color=INK2, fontsize=8.5)
     fig.suptitle("Fading channels: net speed against measured S:N", x=0.01, ha="left", fontsize=12, color=INK)
-    fig.legend(handles=legend_handles(modems), loc="lower center", ncol=6, fontsize=8, frameon=False, labelcolor=INK)
-    fig.tight_layout(rect=(0, 0.07, 1, 0.95))
+    fig.legend(handles=legend_handles(modems), loc="lower center", ncol=4, fontsize=8, frameon=False, labelcolor=INK)
+    fig.tight_layout(rect=(0, 0.10, 1, 0.95))
     save(fig, "net-vs-snr-by-channel.png")
 
 
 def chart_modem(pts, modems, save):
     """One panel per modem: the three channels on the same axes, to show how much the channel type matters."""
     cc = {"MPG": "#2a78d6", "MPM": "#eb6834", "MPP": "#7a3b8f"}
-    fig, axes = plt.subplots(1, len(modems), figsize=(3.4 * len(modems), 4.6), dpi=150, sharey=True)
+    fig, axes = plt.subplots(1, len(modems), figsize=(2.9 * len(modems), 4.6), dpi=150, sharey=True)
     fig.patch.set_facecolor(SURFACE)
     for ax, m in zip(axes, modems):
         style(ax)
@@ -179,7 +183,7 @@ def chart_ratio(pts, modems, save):
     axes[0].set_ylabel("% of the fastest modem at that setting", color=INK2, fontsize=8.5)
     fig.suptitle("Share of the fastest modem, by IONOS setting (setting, not measured S:N, since modem drive levels differ)", x=0.01,
                  ha="left", fontsize=11, color=INK)
-    fig.legend(handles=[Line2D([0], [0], color=COL[m], lw=6, label=m) for m in modems], loc="lower center", ncol=4, fontsize=8,
+    fig.legend(handles=[Line2D([0], [0], color=COL[m], lw=6, label=m) for m in modems], loc="lower center", ncol=5, fontsize=8,
                frameon=False, labelcolor=INK)
     fig.tight_layout(rect=(0, 0.08, 1, 0.94))
     save(fig, "share-of-fastest.png")
@@ -196,7 +200,8 @@ def write_points(pts, modems):
                 for s in sorted({p["setting"] for p in pts if p["modem"] == m and p["channel"] == ch}, reverse=True):
                     ps = [p for p in pts if p["modem"] == m and p["channel"] == ch and p["setting"] == s]
                     xs = [p["snr"] for p in ps if p["snr"] is not None]
-                    nets = [p["net_bps"] for p in ps]
+                    # speed statistics over the runs that delivered something (outcomes lists them all, dnc included)
+                    nets = [p["net_bps"] for p in ps if p["net_bps"] > 0] or [0.0]
                     w.writerow([m, ch, s, ps[0]["payload"], len(ps), len(xs), f"{st.median(xs):.2f}" if xs else "",
                                 f"{st.median(nets):.0f}", f"{min(nets):.0f}", f"{max(nets):.0f}", sum(p["delivered"] for p in ps),
                                 sum(p["attempted"] for p in ps), " ".join(p["outcome"] for p in ps)])
