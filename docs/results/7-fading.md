@@ -237,8 +237,11 @@ MPG at S:N 5 run 2 (9 of 10); every other 5 KB run completed all 10.
 Sources: N5TW, *A comparison of Winlink digital mode performance… Take Three* (2 Nov 2020), and the
 earlier *Take Two* (5 Jul 2020). Take Two's results are superseded: Take Three says the simulator was
 revised again and PACTOR 4 "improved significantly" (VARA on MPG at 20 dB is about 3.4 kbit/s in Take Two
-and 1.6 in Take Three). Neither paper has a table. Every N5TW figure below was read off a chart, so
-treat it as ±10 %, converted at 1 byte/min = 0.133 bit/s. I did not see the QEX article (2022).
+and 1.6 in Take Three). Neither paper has a table. The VARA HF figures below were read off the charts
+(±10 %), converted at 1 byte/min = 0.133 bit/s. The PACTOR 4 table was replaced on 9 Dec 2026 with the numbers from N5TW's workbook
+(`devices simulation/Simulated performance October 24 2020 version 09_82.xlsx` in ARSFI/HFSimulator, sheet "HF Wide"); it
+agrees with the chart reading except at 0 dB (the chart reading of 0.13 kbit/s on WGN was wrong; the workbook has 0.22). The workbook's VARA HF 4.0 numbers
+agree with the chart readings below to within 6 % (checked at settings 30 to 5 on WGN, MPG and MPP). I did not see the QEX article (2022).
 
 **Method, side by side**
 
@@ -292,6 +295,7 @@ software modems only.
 | 15 | 3.2 | 2.1 | 2.0 |
 | 10 | 2.1 | 1.0 | 1.4 |
 | 5 | 0.5 | 0.3 | 0.4 |
+| 0 | 0.22 | 0.18 | 0.15 |
 
 - **Ceiling.** A plateau at about 5.4 kbit/s on WGN from 20 to 30 dB. Our Data2G measured 5,233 bit/s on WGN at 29.4 dB, level with it.
 - **Fading cost.** It keeps about 85 % of its WGN speed on MPP at 30 dB, where VARA keeps about 40 %. N5TW has VARA ahead only on WGN above about 27 dB and "above 17 dB" on MPG; PACTOR 4 leads everywhere on MPP.

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""WGN report: PACTOR 4 (extrapolated from N5TW's chart) against the measured modems.
+"""WGN report: PACTOR 4 (N5TW's published figures) against the measured modems.
 
 Modems come from docs/charts/wgn/points.csv (measured S:N, 3 kHz, median per setting).
 PACTOR 4 is NOT measured here: N5TW "Take Three" (2 Nov 2020, SCS DR-7800, ~120 KB transfers, white noise),
-bytes/min x 8/60 read off his chart, about +-10 %; his x axis is the IONOS setting, not a measured S:N.
+bytes/min x 8/60 from the workbook published with the IONOS firmware (HFSimulator repo, devices simulation/,
+"HF Wide" sheet, PACTOR 4 WGN column; the numbers match his chart); his x axis is the IONOS setting, not a measured S:N.
 
   .venv/bin/python scripts/wgn_pactor_chart.py [--svg-dir DIR]
 writes docs/charts/wgn/pactor4-wgn.png (and .svg into --svg-dir for the PDF) and prints the comparison table.
@@ -18,7 +19,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 from hfbench.report import GRID, INK, INK2, SURFACE, MODEM_SLOTS, modem_color  # noqa: E402
 
-P4 = [(0, 133), (5, 533), (10, 2107), (15, 3240), (20, 5373), (25, 5373), (30, 5373)]
+# bytes/min 1635, 3994, 15872, 24261, 40249, 40286, 40336 x 8/60 (IONOS setting 0..30 dB)
+P4 = [(0, 218), (5, 533), (10, 2116), (15, 3235), (20, 5367), (25, 5371), (30, 5378)]
 P4_COLOR = "#7a3b8f"
 PICK = [20, 15, 10, 5, 0]
 
@@ -69,13 +71,13 @@ def main():
     px, py = zip(*P4)
     ax.plot(px, py, color=P4_COLOR, lw=2.2, ls=":", marker="D", ms=6, mfc=SURFACE, mec=P4_COLOR, zorder=5)
     handles.append(Line2D([], [], color=P4_COLOR, lw=2.2, ls=":", marker="D", ms=6, mfc=SURFACE,
-                          label="PACTOR 4 (N5TW 2020, extrapolated)"))
+                          label="PACTOR 4 (N5TW 2020, not measured here)"))
     ax.set_yscale("log")
     ax.set_ylim(10, 9000)
     ax.set_xlim(-15, 31)
     ax.set_xlabel("S:N (dB, 3 kHz): modems measured at the receiver; PACTOR 4 as set on the IONOS", color=INK2, fontsize=9)
     ax.set_ylabel("Net speed (bit/s), whole session", color=INK2, fontsize=9)
-    ax.set_title("Net throughput on white noise, with PACTOR 4 read off N5TW's chart", loc="left", fontsize=11, color=INK)
+    ax.set_title("Net throughput on white noise, with PACTOR 4 from N5TW's data", loc="left", fontsize=11, color=INK)
     ax.grid(True, color=GRID, lw=0.8)
     ax.set_axisbelow(True)
     for s in ("top", "right"):
@@ -113,7 +115,7 @@ def main():
         ks = [k for k in data if k[0] == m]
         if ks:
             best = max((y, x) for k in ks for x, y in data[k])
-            print(m, f"best {best[0]:,.0f} at {best[1]:.1f} dB = {100 * best[0] / 5373:.0f} % of 5,373")
+            print(m, f"best {best[0]:,.0f} at {best[1]:.1f} dB = {100 * best[0] / 5378:.0f} % of 5,378")
 
 
 if __name__ == "__main__":

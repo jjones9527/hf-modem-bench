@@ -24,7 +24,7 @@ the white-noise sweeps in full. **This report is that re-run; the first report's
 - **Against VARA HF and Data2G** (same measured S:N): well ahead of VARA HF everywhere both were measured (about 1.5 to 2.9
   times), and **level with Data2G** from about 1 to 28 dB on the same payload size (94–116 %), 70 % at −0.9 dB and ahead
   at −3.9 dB. Data2G's own curve below −3 dB is a "cliff" series and not monotonic, so that last comparison is indicative.
-- **Against PACTOR 4 (not measured here; N5TW's 2020 chart, extrapolated):** the 50 KB Burst points sit at about 100–110 %
+- **Against PACTOR 4 (not measured here; N5TW's 2020 figures):** the 50 KB Burst points sit at about 100–110 %
   of PACTOR 4's figure at 15.7, 19.2 and 28.5 dB; the 5 KB points are 70 % of it at 12–16 dB and above it at 7.5 dB and
   below. Read this loosely; the limits are listed below.
 - **Drive level.** DriveLevel was lowered from 90 to 86: at 90 the IONOS Lvl peaked at about 1,100 mV p-p against our
@@ -106,32 +106,32 @@ S:N is outside what they measured, the cell is "n/a".
   comparison is at equal average power at the receiver, not at equal peak power; Burst's PAPR (4.7 to 7.9 dB) is lower than
   VARA HF's 11.7 dB at its fast modes, so at equal peak power its position would improve against VARA HF. The Data2G build and drive are in the WGN report.
 
-## Against PACTOR 4 (extrapolated, not measured on this bench)
+## Against PACTOR 4 (N5TW's figures, not measured on this bench)
 
 We have no PACTOR 4 hardware. The figures are N5TW's, from the SCS DR-7800 TNC in *A comparison of Winlink digital mode
-performance… Take Three* (Nov 2020), read off his chart for white noise (±10 %, bytes per minute × 8/60):
+performance… Take Three* (Nov 2020), from the workbook published with the IONOS firmware, for white noise (bytes per minute × 8/60):
 
 | IONOS setting (dB) | 30 | 25 | 20 | 15 | 10 | 5 | 0 |
 |---|---|---|---|---|---|---|---|
-| PACTOR 4 (bit/s) | 5,370 | 5,370 | 5,370 | 3,240 | 2,110 | 530 | 130 |
+| PACTOR 4 (bit/s) | 5,378 | 5,371 | 5,367 | 3,235 | 2,116 | 533 | 218 |
 
-His paper stops at 0 dB. Against ARDOP 1.0.3.587 Burst (PACTOR 4 interpolated at ARDOP's measured S:N):
+His chart stops at 0 dB. Against ARDOP 1.0.3.587 Burst (PACTOR 4 interpolated at ARDOP's measured S:N):
 
 | S:N (dB) | ARDOP 587 Burst | PACTOR 4 (N5TW) | ARDOP / PACTOR 4 |
 |---|---|---|---|
-| 28.5 (50 KB) | 5,494 | 5,373 | 102 % |
-| 19.2 (50 KB) | 4,932 | 4,955 | 100 % |
-| 15.7 (50 KB) | 3,838 | 3,478 | 110 % |
-| 15.8 (5 KB) | 2,505 | 3,513 | 71 % |
-| 12.0 (5 KB) | 1,804 | 2,503 | 72 % |
-| 7.5 (5 KB) | 1,244 | 1,060 | 117 % |
-| 2.8 (5 KB) | 729 | 289 | 252 % |
-| 1.0 (5 KB) | 618 | 176 | 352 % |
+| 28.5 (50 KB) | 5,494 | 5,376 | 102 % |
+| 19.2 (50 KB) | 4,932 | 4,949 | 100 % |
+| 15.7 (50 KB) | 3,838 | 3,473 | 111 % |
+| 15.8 (5 KB) | 2,505 | 3,508 | 71 % |
+| 12.0 (5 KB) | 1,804 | 2,508 | 72 % |
+| 7.5 (5 KB) | 1,244 | 1,062 | 117 % |
+| 2.8 (5 KB) | 729 | 360 | 203 % |
+| 1.0 (5 KB) | 618 | 261 | 237 % |
 
 What limits this comparison:
 - **Different axes.** His S:N is the IONOS setting. Ours is measured at the receiver, and each modem's measured value differs from
   its setting by a different amount (3 to 4 dB for Burst against legacy). Comparing by setting would move ARDOP's points by
-  those differences, so the ratios carry that on top of the ±10 % reading error.
+  those differences, so the ratios carry that on top.
 - **Different workload and hardware.** He used about 120 KB transfers for the fast modes, two SCS TNCs and sound cards with
   isolation transformers. Fast modes run faster on larger transfers; our 5 KB points sit below what the same modem
   does at 120 KB, which is why the 5 KB rows at 12–16 dB look lower than the 50 KB rows.

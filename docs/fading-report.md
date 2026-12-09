@@ -18,7 +18,7 @@ ARDOP 1.0.2.9 are still to run**; this report will be updated when they are. ARD
 1. Summary
 2. How the tests were done
 3. Results compared
-4. Against PACTOR 4 (extrapolated, not measured on this bench)
+4. Against PACTOR 4 (N5TW's figures, not measured on this bench)
 5. Results by modem
 6. Fairness and limitations
 7. Data and reproducibility
@@ -190,10 +190,9 @@ interpolated; ranges over the three channels; approximate, because the white-noi
 Fading takes about **10-20 % from Data2G at settings 30-25, about 30 % from ARDOP Burst, 45-60 % from VARA HF and 30-45 % from Mercury**, and from setting 10 down every modem keeps only
 roughly 35-75 % of its white-noise speed. **ARDOP's setting-20 figure is not trustworthy**: at its measured 15 dB the white-noise curve has only a few points, and the ARDOP white-noise 50 KB and 5 KB points sit either side of it.
 
-## 4. Against PACTOR 4 (extrapolated, not measured on this bench)
+## 4. Against PACTOR 4 (N5TW's figures, not measured on this bench)
 
-We have no PACTOR 4 hardware. N5TW's 2020 IONOS study (*Take Three*) tested the SCS DR-7800 on the same simulator, with **the IONOS setting as the x-axis, one run per point, 120 KB transfers, read off a
-chart (about +-10 %)**. Put by IONOS setting (our modems' measured S:N is 3-7 dB under the setting at the top, so this is the friendliest reading for PACTOR 4 and the least for us), net kbit/s:
+We have no PACTOR 4 hardware. N5TW's 2020 IONOS study (*Take Three*) tested the SCS DR-7800 on the same simulator, with **the IONOS setting as the x-axis, one run per point, 120 KB transfers**, and published his numbers in a workbook with the IONOS firmware (MPG and MPP, 2 paths; the figures below are from it, bytes per minute × 8/60). Put by IONOS setting (our modems' measured S:N is 3-7 dB under the setting at the top, so this is the friendliest reading for PACTOR 4 and the least for us), net kbit/s:
 
 | IONOS setting | PACTOR 4 MPG | Data2G MPG | ARDOP Burst MPG | VARA HF MPG | PACTOR 4 MPP | Data2G MPP | ARDOP Burst MPP | VARA HF MPP |
 |---|---|---|---|---|---|---|---|---|
@@ -203,9 +202,10 @@ chart (about +-10 %)**. Put by IONOS setting (our modems' measured S:N is 3-7 dB
 | 15 | 2.1 | 1.3 | 1.1 | 0.8 | 2.0 | 1.6 | 1.4 | 0.8 |
 | 10 | 1.0 | 1.1 | 0.8 | 0.5 | 1.4 | 1.1 | 0.8 | 0.6 |
 | 5 | 0.3 | 0.6 | 0.4 | 0.2 | 0.4 | 0.6 | 0.5 | 0.2 |
+| 0 | 0.18 | 0.29 | 0.17 | 0.11 | 0.15 | 0.35 | 0.19 | 0.14 |
 
-By setting, PACTOR 4 is ahead of Data2G at 30 dB and at 15 dB, level with it at 20 dB (and at 25 dB on MPG; Data2G is ahead on MPP), and **behind Data2G at 10 dB on MPG and at 5 dB on both channels**. Against ARDOP Burst it
-is ahead at settings 30 to 10 dB except MPP at 25 dB, and behind it at 5 dB. The figures cannot be placed on the measured-S:N axis, so **no like-for-like claim is made**. N5TW's
+By setting, PACTOR 4 is ahead of Data2G at 30 dB and at 15 dB, level with it at 20 dB (and at 25 dB on MPG; Data2G is ahead on MPP), and **behind Data2G at 10 dB on MPG and at 5 and 0 dB on both channels**. Against ARDOP Burst it
+is ahead at settings 30 to 10 dB except MPP at 25 dB, behind it at 5 dB and on MPP at 0 dB, and level with it on MPG at 0 dB. The figures cannot be placed on the measured-S:N axis, so **no like-for-like claim is made**. N5TW's
 VARA HF figures at settings 20 and below agree with ours to about 20 % (the N5TW comparison in the stage file).
 
 ## 5. Results by modem
@@ -247,12 +247,12 @@ Relay (drops VARA's BUSY reports, which fading made it send every 30 s). Four MP
 - **Payload sizes change at 20/15 dB.** 50 KB runs are 4-8 times longer than 5 KB ones, so steps in a curve at that boundary (notably ARDOP's near 15 dB) can be the payload and not the channel.
 - **Development builds.** ARDOP 1.0.3.587 and Mercury 19947164 are not releases and may change.
 - **Relay.** VARA HF and Data2G ran through the bench relay, ARDOP and Mercury without a holding relay (section 2). The relay does not change the audio.
-- **PACTOR 4** is a labelled extrapolation (section 4), by setting, to +-10 %.
+- **PACTOR 4** is N5TW's published figures, by IONOS setting (section 4): not measured here, and not on our measured-S:N axis.
 - **Fading depth and rate over USB were left at 0** (the IONOS multipath profiles only), as in every earlier run.
 
 ## 7. Data and reproducibility
 
 - Results and every incident: [results/7-fading.md](results/7-fading.md). Charts and the table behind them: `docs/charts/fading/` (`points.csv`), built by `scripts/fading_report_charts.py` from the archived campaigns
   (`logs/archive/fade-*`: run sheets, run results, measured S:N). Campaign definitions: `runs/fade-*.toml` and the matrix. Measured S:N: `scripts/txlog_snr.py`. ARDOP's IONOS input level log: `levels.jsonl` in its campaign directories.
-- The white-noise reference speeds are `docs/charts/wgn/points.csv`; the extrapolated PACTOR 4 points are N5TW's, in `scripts/wgn_pactor_chart.py`.
+- The white-noise reference speeds are `docs/charts/wgn/points.csv`; the PACTOR 4 points are N5TW's (WGN in `scripts/wgn_pactor_chart.py`; MPG and MPP from his workbook, section 4).
 - Real logs, campaign data and partial files stay private (git-ignored); callsigns VA3ZTF and VE3XZQ appear in the logs.

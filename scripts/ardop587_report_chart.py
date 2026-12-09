@@ -3,7 +3,7 @@
 
 ARDOP 1.0.2.9, VARA HF 4.9.1 and Data2G 0.5.1 come from docs/charts/wgn/points.csv (measured S:N, 3 kHz).
 ARDOP 1.0.3.587 is typed in below from docs/results/4b-ardop-1.0.3.587.md (median net bit/s per setting).
-PACTOR 4 is NOT measured here: it is read off N5TW's "Take Three" chart (2 Nov 2020, SCS DR-7800, 120 KB
+PACTOR 4 is NOT measured here: it is N5TW's "Take Three" figures (his published workbook) (2 Nov 2020, SCS DR-7800, 120 KB
 transfers, x axis = IONOS setting, bytes/min x 0.1333), good to about +-10 %, shown dashed.
 
   .venv/bin/python scripts/ardop587_report_chart.py            # writes docs/charts/ardop587/*.png, prints tables
@@ -31,7 +31,8 @@ A587B = {
     "Text_5KB": [(15.8, 2505), (12.0, 1804), (7.5, 1244), (2.8, 729), (1.0, 618), (-0.9, 315), (-3.9, 233)],
 }
 # N5TW Take Three, WGN, PACTOR 4, by IONOS setting (dB) -> bit/s (bytes/min x 8/60)
-P4_N5TW = [(30, 5373), (25, 5373), (20, 5373), (15, 3240), (10, 2107), (5, 533), (0, 133)]
+# from the workbook published with the IONOS firmware (HFSimulator repo): bytes/min 40336, 40286, 40249, 24261, 15872, 3994, 1635 x 8/60
+P4_N5TW = [(30, 5378), (25, 5371), (20, 5367), (15, 3235), (10, 2116), (5, 533), (0, 218)]
 
 
 def load():
@@ -106,7 +107,7 @@ def main():
                Line2D([0], [0], color=col["ARDOP 1.0.2.9"], lw=2, label="ARDOP 1.0.2.9"),
                Line2D([0], [0], color=col["VARA HF"], lw=2, label="VARA HF 4.9.1"),
                Line2D([0], [0], color=col["Data2G"], lw=2, label="Data2G 0.5.1"),
-               Line2D([0], [0], color=col["P4"], ls=":", lw=2, marker="D", mfc=SURFACE, label="PACTOR 4 (N5TW 2020, extrapolated)"),
+               Line2D([0], [0], color=col["P4"], ls=":", lw=2, marker="D", mfc=SURFACE, label="PACTOR 4 (N5TW 2020, not measured here)"),
                Line2D([0], [0], color=INK2, ls="-", lw=2, label="50 KB (solid)"),
                Line2D([0], [0], color=INK2, ls=(0, (5, 3)), lw=2, label="5 KB (dashed)")]
     ax.set_yscale("log")
