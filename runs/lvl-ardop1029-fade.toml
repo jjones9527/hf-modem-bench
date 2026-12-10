@@ -1,0 +1,32 @@
+# Stage 7 fading: ARDOP 1.0.2.9 (release from winlink.org) at 2000 Hz (Express 1.8.6.5 patched build, Ardop P2P bandwidth 2000, DriveLevel 80 via RMS Express.ini, no relay), one-way 2 -> 1.
+# Drive 80 is the 587 fading drive (the 1.0.2.9 WGN sweep ran at 90): chosen 9 Dec 2026 for IONOS headroom on fading peaks.
+# Channel set over USB (firmware 2.06), knob on WGN, tone check (ionos_fadetest.py) first. Level check: S:N 0 on MPG/MPM/MPP, 3 x Text_5KB, IONOS input level read from levels.jsonl (limit 1,200 mV p-p, D5).
+[campaign]
+name = "lvl-ardop1029-fade"
+stage = "fading"
+replicates = 1
+profiles = ["MPG", "MPM", "MPP"]
+snr_db = [0]
+order = "blocked-random"
+order_seed = 92
+abort_minutes = 90
+abort_retries = 3
+time_box_minutes = 30
+
+[ionos]
+bandwidth_hz = 3000
+multipaths = 2
+
+[payload]
+file = "Text_5KB"
+bytes = 5120
+sha256 = "85741279e9a689624407e58e599340c048a72fdd56c9695345c6a1ac827384d4"
+messages = 3
+
+[[modems]]
+name = "ARDOP"
+version = "1.0.2.9"
+bandwidth_hz = 2000
+
+[[impairments]]
+name = "none"
