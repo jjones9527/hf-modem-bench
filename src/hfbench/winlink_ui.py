@@ -440,8 +440,14 @@ class WinlinkUI:
             time.sleep(2)
         time.sleep(5)   # let it finish loading folders
 
-    SESSION_TYPES = ("Packet P2P", "Pactor P2P", "Robust Packet P2P", "Ardop P2P", "Vara HF P2P",
+    SESSION_TYPES = ("Packet P2P", "Pactor P2P", "Robust Packet P2P", "Ardop P2P", "Ardop HF P2P", "Vara HF P2P",
                      "Vara FM P2P", "Telnet P2P")
+    # Winlink Express 1.8.6.6 (10 Dec 2026) labels the session type "Ardop HF P2P"; its ini keys and the
+    # profile name here stay "Ardop P2P". Either label satisfies a request for the other.
+    ALIASES = {"Ardop P2P": ("Ardop P2P", "Ardop HF P2P"), "Ardop HF P2P": ("Ardop P2P", "Ardop HF P2P")}
+
+    def _names(self, session_type: str) -> tuple[str, ...]:
+        return self.ALIASES.get(session_type, (session_type,))
 
     def session_type(self) -> str | None:
         """The session type shown next to 'Open Session:' in the main window's menu bar."""
@@ -456,7 +462,7 @@ class WinlinkUI:
         P2P Sessions, ...), and the type is an item in it (verified 17 Nov 2026,
         Winlink Express 1.8.6.0)."""
         cur = self.session_type()
-        if cur == session_type:
+        if cur in self._names(session_type):
             return
         if cur is None:
             raise RuntimeError(f"{self.call}: no session-type item in the main window's menu bar")
@@ -480,6 +486,10 @@ class WinlinkUI:
         else:
             raise RuntimeError(f"{self.call}: session-type drop-down did not open")
         entry = drop.TreeItemControl(Name=session_type, searchDepth=4)
+        for alt in self._names(session_type):
+            if entry.Exists(0.5):
+                break
+            entry = drop.TreeItemControl(Name=alt, searchDepth=4)
         if not entry.Exists(2):
             auto.SendKeys("{Esc}")
             raise RuntimeError(f"{self.call}: {session_type!r} not in the session-type list")
@@ -492,7 +502,7 @@ class WinlinkUI:
             auto.SendKeys("{Enter}")
             time.sleep(1)
         got = self.session_type()
-        if got != session_type:
+        if got not in self._names(session_type):
             if drop.Exists(0.5):
                 auto.SendKeys("{Esc}")
             raise RuntimeError(f"{self.call}: session type still {got!r} after selecting {session_type!r}")
@@ -505,7 +515,7 @@ class WinlinkUI:
         (VARA HF, Mercury, Data2G)."""
         if not self.has_session_window():
             main = self.main()
-            if not main.MenuItemControl(Name=session_type, searchDepth=3).Exists(1):
+            if not any(main.MenuItemControl(Name=n, searchDepth=3).Exists(1) for n in self._names(session_type)):
                 self.select_session_type(session_type)
             self._thread(lambda: main.MenuItemControl(Name="Open Session:", searchDepth=3)
                          .GetLegacyIAccessiblePattern().DoDefaultAction())
