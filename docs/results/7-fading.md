@@ -463,3 +463,77 @@ At 12-20 dB (50 KB) ULTRA is about 0.4-1.0 times Data2G, 0.4-0.9 times ARDOP Bur
 - **Two runs have no measured S:N**: `fade-ultra645-5k-0023` (MPM 0, run 1) and `-0024` (MPP 15, run 1, **completed**, 119 bit/s) ran after the last `listen` chunk closed at 21:35 UTC. Run 0024's speed is on the table without an S:N; run 0021 at the same setting and channel measured 9.0 dB.
 - **`(ui call returned COMError)` at every run start** (known UI timeout, harmless). The campaign TOML headers still say `--tx-drive 0.35`; the TNC ran 0.22 in both (`restarts.log`, `drive.txt`).
 - No corrupted, stalled or cut message that was delivered. Raw data in `logs/archive/fade-ultra645-50k` and `-5k` (run sheets, manifests, `snr.csv`, `levels.jsonl`, console, relay state), `logs/archive/lvl-ultra645-fade*`, the recordings in `logs/archive/listen` and `logs/archive/peaks`, the relay log in `logs/archive/relay`, ULTRA's TNC logs in `logs/archive/ultra`, and both stations' logs in `logs/archive/winlink`.
+
+### ARDOP 1.9.0.594 on fading channels, 50 KB, and WGN floor check (10-12 Dec 2026)
+
+Phil's dev build 1.9.0.594 (sent 10 Dec), run at his request after the 587 fading data: the 50 KB fading campaign
+again, and a floor check on white noise. Install details are in the Decisions row of 10 Dec in `docs/test-plan.md`.
+
+**Set-up.** ARDOP_Win 1.9.0.594, Winlink Express 1.8.6.6 (session label "Ardop HF P2P"), ARDOP Burst at 2400 Hz,
+**Drive Level 80 in `RMS Express.ini`** (unchanged from 587), no relay, one-way station 2 to 1, 10 messages per run,
+60-minute time box. IONOS firmware 2.06, **channel set over USB**, knob left on WGN, 3 kHz, 2 paths; the three profiles in
+one campaign in random order. Tone check 10 Dec: WGN 0.0 dB; MPG 14.4 dB, 0.42 crossings/s; MPM 13.1 dB, 0.74/s; MPP 10.4 dB,
+1.74/s. IONOS input level logged at 1 Hz (`levels.jsonl`). Recorders for the whole series (`txcrest-20261210-1851.jsonl` and 30
+hourly `listen-20261210-1851-*.json`) ran 10 Dec 18:51 to 12 Dec 00:51 UTC; measured S:N is from `scripts/txlog_snr.py`.
+
+**Level check** `lvl-ardop594-fade` (10 Dec from 18:54, 3 runs, S:N 0 setting): 3 of 3 messages each; IONOS peaks 770, 906 and
+757 mV p-p (limit 1,200).
+
+#### Fading, `fade-ardop594-50k` (10 Dec 19:54 to 11 Dec about 01:20 UTC)
+
+18 runs, Text_50KB, IONOS settings 30/25/20 on MPG, MPM and MPP, 2 runs each. Measured data S:N per run and net bit/s (per-message
+median transfer rate in brackets), run 1 / run 2 at each setting:
+
+| IONOS S:N | Payload | MPG measured S:N | MPG net bit/s | MPM measured S:N | MPM net bit/s | MPP measured S:N | MPP net bit/s |
+|---|---|---|---|---|---|---|---|
+| 30 | 50 KB | 22.5 / 21.6 dB | 4,426 (4,564) / 4,169 (4,305) | 22.0 / 21.9 | 4,352 (4,509) / 4,138 (4,275) | 22.4 / 22.1 | 4,025 (4,169) / 4,205 (4,365) |
+| 25 | 50 KB | 19.1 / 18.8 | 4,073 (4,180) / 3,877 (3,996) | 18.9 / 19.0 | 3,977 (4,109) / 3,968 (4,079) | 18.7 / 19.0 | 4,128 (4,248) / 3,850 (3,994) |
+| 20 | 50 KB | 15.6 / 15.2 | 2,930 (3,007) / 2,935 (2,997) | 15.5 / 15.6 | 2,834 (2,910) / 2,767 (2,834) | 15.5 / 15.5 | 2,645 (2,703) / 2,664 (2,718) |
+
+**Delivered: 180 of 180 messages, all attachments byte-identical** (net 3,542 bit/s over 286 min of sessions). All 18 runs
+`completed` with 10 of 10 delivered, no time box reached (longest run 1,275 s), no `dnc`. Connect 4-15 s. Every run has a
+measured S:N.
+
+**Input level (per-run peak from `levels.jsonl`; limit 1,200 mV p-p).** 580-771 mV p-p over the 18 runs, no warning.
+
+- **Against 587 Burst on the same bench at drive 80** (the 587 table above): 587 gave 3,237-3,510 bit/s at 21.4-22.5 dB; 594 gives
+  4,025-4,426 at 21.6-22.5 dB, about 20-25 % faster. At 19 dB it is 3,850-4,128 against 3,403-3,506, and at 15 dB 2,645-2,935 against
+  2,259-2,643. Phil's email projected 4.1-4.3 kbit/s at about 22 dB for 594; the measured 4,025-4,426 is inside that.
+- **The channel again hardly matters at 22 and 19 dB**: all three profiles are within about 10 % of each other with no consistent
+  order. At 15 dB MPP is the lowest (2,645 and 2,664) against MPG 2,930 and 2,935, about 9 % (one pair of runs each).
+- Measured S:N sits 7.5-8.5 dB under the setting at 30, 6 at 25 and 4.5-5 at 20, as with 587.
+
+#### WGN floor check, `floor-ardop594` (11 Dec 23:39 to 12 Dec about 00:53 UTC)
+
+Phil asked whether measured S:N keeps rising at the top settings or stays near 23-24 dB. White noise, IONOS settings 40/35/30,
+2 runs each (6 runs), same drive, bandwidth and recorders as above. No tone check (WGN only). The run sheet (`runs/floor-ardop594.toml`)
+said 5 KB x 3 messages, but the message templates were copied from the 50 KB campaign, so **each run sent 10 x Text_50KB**; the
+templates governed and the toml was corrected to match what ran.
+
+| IONOS setting | Measured S:N, run 1 / run 2 | Net bit/s (per-message median) |
+|---|---|---|
+| 40 | 23.49 / 23.41 dB | 6,066 (6,339) / 6,510 (6,836) |
+| 35 | 22.44 / 22.44 | 5,990 (6,247) / 6,315 (6,666) |
+| 30 | 20.26 / no measurement (run 0006) | 5,875 (6,159) / 6,055 (6,351) |
+
+**Delivered: 60 of 60 messages, all attachments identical** (verified against Text_50KB; net 6,128 bit/s over 55 min of sessions);
+all 6 runs `completed`, longest 574 s, connect 4-8 s. IONOS input peaks 607-810 mV p-p.
+
+- **Measured S:N flattens near 23.5 dB at drive 80.** The noise at the receiver was -50.5 dBFS at setting 30, -52.6 at 35 and
+  -53.5 at 40, while the signal stayed near -30 dBFS, so each 5-point step in the setting buys less than 5 dB at the receiver
+  (measured S:N rises 2.2 dB from 30 to 35 and 1.0 dB from 35 to 40). This is a bench receive-path floor of about
+  23.5 dB, and it confirms Phil's 23-24 dB.
+- **Caveat.** The 6 Dec 587 Burst WGN sweep reached 28.5 dB at setting 40, but that ran at an effective drive of 90 (see the Decisions
+  row about drive). The 5 dB difference is more than the nominal drive difference. The cause was not tested; our inference is that the
+  signal level at the receiver sets where the floor sits, and that is an inference, not a measurement.
+- Net speed on WGN is 5,875-6,510 bit/s at 20-23.5 dB, against 4.0-4.4 kbit/s on the fading channels at 22 dB.
+
+**Incidents.**
+- **Express 1.8.6.6 names the session type "Ardop HF P2P"** in its menu; `winlink_ui.py` needed an alias for it (commit 127905a).
+- **Station 2's Winlink callsign had been VE3XZQ** (set for the ULTRA runs, which reject a call from their own callsign) and was set
+  back to VA3ZTF before this series.
+- **Floor run 0006 has no measured S:N**: the recorders stopped at 00:51 UTC, mid-run.
+- **Floor templates carried 50 KB, not 5 KB** (see above); the toml now says what ran.
+- No dnc, stall, cut, corrupted or `not_reached` in either campaign. Raw data in `runs/fade-ardop594-50k`, `runs/floor-ardop594` and
+  `runs/lvl-ardop594-fade` (run sheets, manifests, `snr.csv`, `levels.jsonl`, console), git-ignored. The ARDOP debug and Winlink logs
+  for Phil are kept with the recordings.

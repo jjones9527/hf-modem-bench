@@ -1,0 +1,32 @@
+# Phil's floor check (email of 10 Dec 2026): ARDOP 1.9.0.594 with Winlink Express 1.8.6.6, Burst at 2400 Hz, DriveLevel 80 via RMS Express.ini,
+# no relay, one-way 2 -> 1, WGN, IONOS settings 40/35/30, 2 runs each (6 runs), 10 x Text_50KB per run, measured S:N as the axis.
+# NOTE: the run sheet said 5 KB x 3 messages, but the message templates were copied from fade-ardop594-50k, so each run sent 10 x Text_50KB; the templates governed and this file now matches what ran.
+# Question: does measured S:N stay near 23-24 dB at the top settings, or keep rising? Same recorders as fade-ardop594-50k. Development build, not published (D4).
+[campaign]
+name = "floor-ardop594"
+stage = "crest"
+replicates = 2
+profiles = ["WGN"]
+snr_db = [40, 35, 30]
+order = "sequential"
+abort_minutes = 25
+abort_retries = 1
+time_box_minutes = 20
+
+[ionos]
+bandwidth_hz = 3000
+multipaths = 2
+
+[payload]
+file = "Text_50KB"
+bytes = 51200
+sha256 = "3ec10a0b30de0039bb0b949d7e160a5d4625c03ba2f245a60785d3973e0279f9"
+messages = 10
+
+[[modems]]
+name = "ARDOP"
+version = "1.9.0.594"
+bandwidth_hz = 2400
+
+[[impairments]]
+name = "none"
