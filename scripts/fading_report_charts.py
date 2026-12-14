@@ -7,9 +7,12 @@ Modems and the campaigns that count (superseded and invalid ones are left out):
   Data2G 0.5.1         fade-data2g-mpg-{50k,5k}-v2, fade-data2g-{mpm,mpp}-{50k,5k}   (MPG v1 superseded: level over the limit)
   Mercury 19947164     fade-mercuryv2-{mpg,mpm,mpp}-{50k,5k}
   ARDOP 1.0.3.587      fade-ardop587-{50k,5k}   (Burst, 2400 Hz, drive 80; one campaign, three channels)
+  ARDOP 1.9.0.594      fade-ardop594-50k   (Phil's development build, Burst, 2400 Hz, drive 80, Express 1.8.6.6; 50 KB only, no 5 KB campaign;
+                       the floor check floor-ardop594 is white noise and is not read here)
   ULTRA 0.6.4.5        fade-ultra645-{50k,5k}   (development build, bench relay, tx-drive 0.22; one campaign, three channels;
                        runs that delivered nothing (net 0, dnc) are in points.csv but not on the log-scale charts)
 
+The VARA HF MPP 5 KB re-run (fade-vara-mpp-5k-rerun, station 2 ALC -5) is not read here: the 24 Nov runs stay the chart series.
 Runs with no measured S:N (recorder gaps) are left off the S:N axis and counted in points.csv notes.
 Net bit/s is the whole session (message bytes x 8 over connect to disconnect); Mercury's 50 KB runs are time-box
 limited, so its net bit/s is what 60 minutes delivered.
@@ -38,8 +41,8 @@ OUT = ROOT / "docs" / "charts" / "fading"
 CH = ("MPG", "MPM", "MPP")
 CH_LABEL = {"MPG": "MPG (good)", "MPM": "MPM (moderate)", "MPP": "MPP (poor)"}
 COL = {"Data2G 0.5.1": "#1baf7a", "VARA HF 4.9.1": "#eb6834", "Mercury 19947164": "#7a3b8f", "ARDOP 1.0.3.587 Burst": "#e87ba4",
-       "ULTRA 0.6.4.5": "#b8860b"}
-MARK = {"Data2G 0.5.1": "o", "VARA HF 4.9.1": "s", "Mercury 19947164": "^", "ARDOP 1.0.3.587 Burst": "D", "ULTRA 0.6.4.5": "v"}
+       "ARDOP 1.9.0.594 Burst": "#c0392b", "ULTRA 0.6.4.5": "#b8860b"}
+MARK = {"Data2G 0.5.1": "o", "VARA HF 4.9.1": "s", "Mercury 19947164": "^", "ARDOP 1.0.3.587 Burst": "D", "ARDOP 1.9.0.594 Burst": "P", "ULTRA 0.6.4.5": "v"}
 
 
 def campaigns():
@@ -53,6 +56,7 @@ def campaigns():
     for pay in ("50k", "5k"):
         out.append(("ARDOP 1.0.3.587 Burst", f"fade-ardop587-{pay}"))
         out.append(("ULTRA 0.6.4.5", f"fade-ultra645-{pay}"))
+    out.append(("ARDOP 1.9.0.594 Burst", "fade-ardop594-50k"))
     return out
 
 
@@ -135,7 +139,7 @@ def chart_net(pts, modems, save):
     axes[0].set_ylabel("Net speed (bit/s), whole session", color=INK2, fontsize=8.5)
     fig.suptitle("Fading channels: net speed against measured S:N", x=0.01, ha="left", fontsize=12, color=INK)
     fig.legend(handles=legend_handles(modems), loc="lower center", ncol=4, fontsize=8, frameon=False, labelcolor=INK)
-    fig.tight_layout(rect=(0, 0.10, 1, 0.95))
+    fig.tight_layout(rect=(0, 0.13, 1, 0.95))
     save(fig, "net-vs-snr-by-channel.png")
 
 
@@ -183,9 +187,9 @@ def chart_ratio(pts, modems, save):
     axes[0].set_ylabel("% of the fastest modem at that setting", color=INK2, fontsize=8.5)
     fig.suptitle("Share of the fastest modem, by IONOS setting (setting, not measured S:N, since modem drive levels differ)", x=0.01,
                  ha="left", fontsize=11, color=INK)
-    fig.legend(handles=[Line2D([0], [0], color=COL[m], lw=6, label=m) for m in modems], loc="lower center", ncol=5, fontsize=8,
+    fig.legend(handles=[Line2D([0], [0], color=COL[m], lw=6, label=m) for m in modems], loc="lower center", ncol=3, fontsize=8,
                frameon=False, labelcolor=INK)
-    fig.tight_layout(rect=(0, 0.08, 1, 0.94))
+    fig.tight_layout(rect=(0, 0.12, 1, 0.94))
     save(fig, "share-of-fastest.png")
 
 

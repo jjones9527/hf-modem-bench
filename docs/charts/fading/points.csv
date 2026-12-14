@@ -83,6 +83,15 @@ ARDOP 1.0.3.587 Burst,MPP,15,Text_5KB,2,2,10.96,1359,1305,1413,20,20,completed c
 ARDOP 1.0.3.587 Burst,MPP,10,Text_5KB,2,2,6.70,766,754,778,20,20,completed completed
 ARDOP 1.0.3.587 Burst,MPP,5,Text_5KB,2,2,2.17,472,466,477,20,20,completed completed
 ARDOP 1.0.3.587 Burst,MPP,0,Text_5KB,2,2,-2.52,189,183,195,20,20,completed completed
+ARDOP 1.9.0.594 Burst,MPG,30,Text_50KB,2,2,22.05,4297,4169,4426,20,20,completed completed
+ARDOP 1.9.0.594 Burst,MPG,25,Text_50KB,2,2,18.95,3975,3877,4073,20,20,completed completed
+ARDOP 1.9.0.594 Burst,MPG,20,Text_50KB,2,2,15.38,2933,2930,2935,20,20,completed completed
+ARDOP 1.9.0.594 Burst,MPM,30,Text_50KB,2,2,21.95,4245,4138,4352,20,20,completed completed
+ARDOP 1.9.0.594 Burst,MPM,25,Text_50KB,2,2,18.93,3973,3968,3977,20,20,completed completed
+ARDOP 1.9.0.594 Burst,MPM,20,Text_50KB,2,2,15.54,2800,2767,2834,20,20,completed completed
+ARDOP 1.9.0.594 Burst,MPP,30,Text_50KB,2,2,22.26,4115,4025,4205,20,20,completed completed
+ARDOP 1.9.0.594 Burst,MPP,25,Text_50KB,2,2,18.88,3989,3850,4128,20,20,completed completed
+ARDOP 1.9.0.594 Burst,MPP,20,Text_50KB,2,2,15.51,2655,2645,2664,20,20,completed completed
 ULTRA 0.6.4.5,MPG,30,Text_50KB,2,2,18.42,1920,1857,1984,20,20,completed completed
 ULTRA 0.6.4.5,MPG,25,Text_50KB,2,2,15.91,1570,1547,1593,20,20,completed completed
 ULTRA 0.6.4.5,MPG,20,Text_50KB,2,2,12.23,1198,1175,1222,20,20,completed completed
