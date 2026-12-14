@@ -537,3 +537,52 @@ all 6 runs `completed`, longest 574 s, connect 4-8 s. IONOS input peaks 607-810 
 - No dnc, stall, cut, corrupted or `not_reached` in either campaign. Raw data in `runs/fade-ardop594-50k`, `runs/floor-ardop594` and
   `runs/lvl-ardop594-fade` (run sheets, manifests, `snr.csv`, `levels.jsonl`, console), git-ignored. The ARDOP debug and Winlink logs
   for Phil are kept with the recordings.
+
+### VARA HF 4.9.1 MPP 5 KB re-run, measured S:N (12-13 Dec 2026)
+
+`fade-vara-mpp-5k-rerun`. The 24 Nov MPP 5 KB runs 0005-0008 (`fade-vara-mpp-5k`) have no measured S:N (the transmit log and
+recorder were stopped), so the whole MPP 5 KB set was run again at 15, 5 and 0 dB to get measured S:N. The 24 Nov rates stand as
+the original data and are not replaced; this section adds the missing measured S:N and a second set of rates.
+
+**Set-up.** VARA HF 4.9.1 (4.09.0001 files), registered at both ends, both stations VA3ZTF, one-way station 2 to 1 through the
+relay (drops BUSY, holds the 5-minute timer; label every such result). Winlink Express 1.8.6.6 (24 Nov: 1.8.6.0). MPP at IONOS
+settings 15, 5 and 0 dB, 2 runs each (6 runs), Text_5KB x 10 messages, 60-minute time box. IONOS firmware 2.06, **channel set over
+USB**, knob on WGN (24 Nov: knob, firmware 2.03). Tone check 12 Dec (`tone-fade-20261212.txt`): WGN 0.0 dB spread; MPP:40 13.6 dB,
+1.32 crossings/s. **Station 2's VARA ALC Drive Level is -5 (24 Nov: -3); station 1 stays at -3** (see Incidents). Recorders:
+`txcrest-20261213-1255.jsonl` and 9 hourly `listen-20261213-1249-*.json` (kept in `logs/archive/vara-rerun-recordings/`). Runs
+13 Dec 15:25 to about 20:35 UTC.
+
+| IONOS S:N | Measured S:N, run 1 / run 2 | Net bit/s (per-message median) | 24 Nov net bit/s (knob, ALC -3) |
+|---|---|---|---|
+| 15 | 11.83 / 11.69 dB | 626 (760) / 657 (760) | 783 / 762 |
+| 5 | 4.64 / 4.32 | 180 (181) / 181 (184) | 220 / 247 |
+| 0 | 0.44 / 0.44 | 131 (138) / 134 (138) | 136 / 136 |
+
+**Delivered: 60 of 60 messages, all attachments identical; all 6 runs `completed`, connect 8-9 s.** IONOS input peaks (runner's
+per-run peak, runs 0001-0006): 899, 1,035, 1,049, 1,036, 1,012 and 1,049 mV p-p (limit 1,200), none warned.
+
+- **Against the 24 Nov MPP 5 KB runs:** measured S:N is about 1-1.5 dB lower at 15 and 5 dB (11.7-11.8 against 13.0 for the one
+  measured 24 Nov MPP run at 15, and 4.3-4.6 against 5.9 at 5) and about 1.5-2 dB lower at 0 dB (0.44 against 1.6-2.6 for MPG and
+  MPM; the 24 Nov MPP runs at 0 have no measurement, and the three channels sat within about 1 dB of each other at every other
+  setting). Rates are about 15-20 % lower at 15 and 5 dB and equal at 0 dB.
+- **Likely cause, inference only:** the transmit level is 2 dB lower (ALC -5 against -3), which would lower the signal at the
+  receiver and so the measured S:N, and with it the rate. The bench was not run at -3 on this set to test it, and the channel
+  setting path (USB on 2.06 against the knob on 2.03) and Express version also differ.
+- Measured S:N still sits under the setting at 15 and 5 dB and just above it at 0 dB.
+
+**Incidents.**
+1. **First attempt, 12 Dec 16:06 to 13 Dec about 07:50 UTC: all 6 runs `dnc`** (no connection after 3 calls; IONOS peaks only
+   45-80 mV p-p). Operator error: when station 1's Winlink `Vara P2P Remote Callsign` was changed from VE3XZQ (ULTRA leftover) to
+   VA3ZTF with a PowerShell regex edit of both `RMS Express.ini` files, the edit swallowed the carriage return and merged the line
+   with the next, so `Vara P2P Center Frequency` (7100 / 7100.000) was lost and read 0.000. Winlink then showed "Invalid frequency.
+   Enter center frequency in KHz" on every call. Fixed 13 Dec about 12:50 UTC by restoring the frequencies with a line-ending-safe
+   edit. Kept on the bench as `fade-vara-mpp-5k-rerun-failed-20261212` (not results). Lesson: edit Winlink inis only with a
+   CR-safe regex and check the diff against the backup.
+2. **Second attempt, 13 Dec 12:50 UTC: run 0001 connected but the IONOS max-hold read 1,357 mV p-p** (limit 1,200; the 1 Hz
+   readings peaked 1,013) at VARA ALC -3. Operator's decision: **station 2's VARA ALC Drive Level lowered from -3 to -5** (only
+   station 2 transmits data; `C:\VARA 2\VARA.ini`, backup `VARA.ini.before-alc-5-20261213`), VARA 2 and the relay restarted, run
+   sheet re-created. Aborted attempt kept as `fade-vara-mpp-5k-rerun-aborted-20261213`. Max-hold at -5 was 1,071 mV p-p on run
+   0001. All results above are at ALC -5 on station 2, so this re-run differs from 24 Nov in level, channel-setting path and Express
+   version.
+3. Third attempt is the one reported. No stall, cut, corrupted or `not_reached`. Raw data in `runs/fade-vara-mpp-5k-rerun`,
+   git-ignored.

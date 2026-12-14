@@ -1,0 +1,35 @@
+# VARA HF 4.9.1 MPP 5 KB re-run on firmware 2.06 (12 Dec 2026). The 24 Nov campaign fade-vara-mpp-5k has no measured S:N for its
+# last four runs (0005-0008: MPP at 0, 5, 15, 0 dB; transmit log and recorder were stopped). Re-run of the whole MPP 5 KB set at 15/5/0
+# so all have measured S:N: same bench, same VARA settings (registered at both ends, both stations VA3ZTF, ALC drive -3), one-way 2 -> 1
+# through the relay (drops BUSY). DIFFERENCE from 24 Nov: channel set over USB (firmware 2.06 applies MPP over USB, knob on WGN) and Winlink
+# Express 1.8.6.6 (was 1.8.6.5 or earlier); tone check first. Relay result, label it. 60-min time box.
+# Station 2 VARA ALC -5 from 13 Dec after the first attempts (station 1 stays -3), see Decisions in docs/test-plan.md. Measured S:N is the axis.
+[campaign]
+name = "fade-vara-mpp-5k-rerun"
+stage = "fading"
+replicates = 2
+profiles = ["MPP"]
+snr_db = [15, 5, 0]
+order = "blocked-random"
+order_seed = 96
+abort_minutes = 90
+abort_retries = 3
+time_box_minutes = 60
+
+[ionos]
+bandwidth_hz = 3000
+multipaths = 2
+
+[payload]
+file = "Text_5KB"
+bytes = 5120
+sha256 = "85741279e9a689624407e58e599340c048a72fdd56c9695345c6a1ac827384d4"
+messages = 10
+
+[[modems]]
+name = "VARA HF"
+version = "4.9.1"
+bandwidth_hz = 2750
+
+[[impairments]]
+name = "none"
