@@ -40,8 +40,8 @@ from pathlib import Path
 
 # Validated categorical palette (dataviz reference, light mode), in fixed slot order.
 # Modems keep their slot in every chart, whatever subset is plotted.
-MODEM_SLOTS = ["ARDOP 1.0.2.9", "VARA HF", "Data2G", "Mercury", "ARDOP 1.0.3", "Modem73", "Aether HF", "ULTRA"]
-SLOT_COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
+MODEM_SLOTS = ["ARDOP 1.0.2.9", "VARA HF", "Data2G", "Mercury", "ARDOP 1.0.3", "Modem73", "Aether HF", "ULTRA", "ARDOP 1.9.0"]
+SLOT_COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948", "#8a5a2b"]
 SURFACE = "#fcfcfb"
 INK = "#0b0b0b"
 INK2 = "#52514e"
@@ -204,16 +204,18 @@ def _place_end_labels(fig, ax, labels: list[tuple], gap_pt: float = 11.0) -> Non
         items.append({"x": x, "y": y, "text": text, "px": dx, "py": dy, "w": w, "off": 0.0})
     items.sort(key=lambda i: i["py"])
     gap_px = gap_pt / to_pt
-    for _ in range(20):                         # relax until no overlapping pair is left
+    for _ in range(200):                        # relax until no overlapping pair is left
         moved = False
-        for a, b in zip(items, items[1:]):
-            overlap_x = a["px"] < b["px"] + b["w"] + 6 and b["px"] < a["px"] + a["w"] + 6
-            d = (b["py"] + b["off"]) - (a["py"] + a["off"])
-            if overlap_x and d < gap_px:
-                push = (gap_px - d) / 2
-                a["off"] -= push
-                b["off"] += push
-                moved = True
+        items.sort(key=lambda i: i["py"] + i["off"])
+        for n, a in enumerate(items):
+            for b in items[n + 1:]:    # all pairs: labels not adjacent in height can still collide in x
+                overlap_x = a["px"] < b["px"] + b["w"] + 60 and b["px"] < a["px"] + a["w"] + 60
+                d = (b["py"] + b["off"]) - (a["py"] + a["off"])
+                if overlap_x and d < gap_px:
+                    push = (gap_px - d) / 2
+                    a["off"] -= push
+                    b["off"] += push
+                    moved = True
         if not moved:
             break
     for i in items:
